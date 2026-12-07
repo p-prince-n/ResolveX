@@ -17,8 +17,8 @@ import {
   CalendarDays,
   BarChart3,
 } from "lucide-react";
+import { useAppSelector } from "../../redux/hooks/useAppSelector";
 
-// ---------------- TYPES ----------------
 
 export type Gender =
   | "MALE"
@@ -67,353 +67,7 @@ interface AdminDashboardProps {
   onViewTicket?: (ticket: AdminTicket) => void;
 }
 
-// ---------------- DUMMY USERS ----------------
 
-const dummyUsers: ProfileUser[] = [
-  {
-    _id: "USR001",
-    name: "Rahul Sharma",
-    username: "rahul_sharma",
-    email: "rahul@example.com",
-    mobileNumber: "+919876543210",
-    gender: "MALE",
-    avatarUrl: "https://i.pravatar.cc/150?img=12",
-    bio: "Frontend developer",
-    role: "USER",
-    isActive: true,
-    createdAt: "2026-12-06T09:30:00",
-  },
-  {
-    _id: "USR002",
-    name: "Priya Patel",
-    username: "priya_patel",
-    email: "priya@example.com",
-    mobileNumber: "+919876543211",
-    gender: "FEMALE",
-    avatarUrl: "https://i.pravatar.cc/150?img=47",
-    bio: "Software developer",
-    role: "USER",
-    isActive: true,
-    createdAt: "2026-12-05T13:15:00",
-  },
-  {
-    _id: "USR003",
-    name: "Amit Verma",
-    username: "amit_verma",
-    email: "amit@example.com",
-    mobileNumber: "+919876543212",
-    gender: "MALE",
-    avatarUrl: "https://i.pravatar.cc/150?img=13",
-    bio: "Student",
-    role: "USER",
-    isActive: true,
-    createdAt: "2026-12-04T10:00:00",
-  },
-  {
-    _id: "USR004",
-    name: "Neha Singh",
-    username: "neha_singh",
-    email: "neha@example.com",
-    mobileNumber: "+919876543213",
-    gender: "FEMALE",
-    avatarUrl: "https://i.pravatar.cc/150?img=44",
-    bio: "Designer",
-    role: "USER",
-    isActive: false,
-    createdAt: "2026-12-03T16:45:00",
-  },
-  {
-    _id: "USR005",
-    name: "Karan Mehta",
-    username: "karan_mehta",
-    email: "karan@example.com",
-    mobileNumber: "+919876543214",
-    gender: "MALE",
-    avatarUrl: "https://i.pravatar.cc/150?img=14",
-    bio: "Business owner",
-    role: "USER",
-    isActive: true,
-    createdAt: "2026-12-02T11:20:00",
-  },
-  {
-    _id: "USR006",
-    name: "Sneha Joshi",
-    username: "sneha_joshi",
-    email: "sneha@example.com",
-    mobileNumber: "+919876543215",
-    gender: "FEMALE",
-    avatarUrl: "https://i.pravatar.cc/150?img=45",
-    bio: "Student",
-    role: "USER",
-    isActive: true,
-    createdAt: "2026-12-01T08:40:00",
-  },
-  {
-    _id: "USR007",
-    name: "Vikram Shah",
-    username: "vikram_shah",
-    email: "vikram@example.com",
-    mobileNumber: "+919876543216",
-    gender: "MALE",
-    avatarUrl: "https://i.pravatar.cc/150?img=15",
-    bio: "Entrepreneur",
-    role: "USER",
-    isActive: false,
-    createdAt: "2026-11-29T14:10:00",
-  },
-  {
-    _id: "USR008",
-    name: "Anjali Gupta",
-    username: "anjali_gupta",
-    email: "anjali@example.com",
-    mobileNumber: "+919876543217",
-    gender: "FEMALE",
-    avatarUrl: "https://i.pravatar.cc/150?img=46",
-    bio: "Product designer",
-    role: "USER",
-    isActive: true,
-    createdAt: "2026-11-27T12:00:00",
-  },
-  {
-    _id: "USR009",
-    name: "Rohan Desai",
-    username: "rohan_desai",
-    email: "rohan@example.com",
-    mobileNumber: "+919876543218",
-    gender: "MALE",
-    avatarUrl: "https://i.pravatar.cc/150?img=16",
-    bio: "Developer",
-    role: "USER",
-    isActive: true,
-    createdAt: "2026-11-26T10:30:00",
-  },
-  {
-    _id: "USR010",
-    name: "Pooja Nair",
-    username: "pooja_nair",
-    email: "pooja@example.com",
-    mobileNumber: "+919876543219",
-    gender: "FEMALE",
-    avatarUrl: "https://i.pravatar.cc/150?img=48",
-    bio: "Marketing executive",
-    role: "USER",
-    isActive: true,
-    createdAt: "2026-11-25T15:00:00",
-  },
-  {
-    _id: "USR011",
-    name: "Admin User",
-    username: "admin_user",
-    email: "admin@example.com",
-    gender: "PREFER_NOT_TO_SAY",
-    avatarUrl: "https://i.pravatar.cc/150?img=68",
-    bio: "System administrator",
-    role: "ADMIN",
-    isActive: true,
-    createdAt: "2026-11-20T10:00:00",
-  },
-  {
-    _id: "USR012",
-    name: "Meera Kapoor",
-    username: "meera_kapoor",
-    email: "meera@example.com",
-    gender: "FEMALE",
-    avatarUrl: "https://i.pravatar.cc/150?img=49",
-    bio: "Customer",
-    role: "USER",
-    isActive: true,
-    createdAt: "2026-11-19T09:00:00",
-  },
-];
-
-// ---------------- DUMMY TICKETS ----------------
-
-const dummyTickets: AdminTicket[] = [
-  {
-    _id: "TKT-2026-1048",
-    title: "Unable to update profile information",
-    description:
-      "The profile update button does not save my changes.",
-    priority: "HIGH",
-    status: "OPEN",
-    createdAt: "2026-12-06T09:30:00",
-    updatedAt: "2026-12-06T09:30:00",
-    createdBy: {
-      _id: "USR001",
-      name: "Rahul Sharma",
-      username: "rahul_sharma",
-      email: "rahul@example.com",
-    },
-  },
-  {
-    _id: "TKT-2026-1047",
-    title: "Payment receipt not received",
-    description:
-      "Payment was successful but I have not received a receipt.",
-    priority: "MEDIUM",
-    status: "IN_PROGRESS",
-    createdAt: "2026-12-05T13:15:00",
-    updatedAt: "2026-12-06T10:15:00",
-    createdBy: {
-      _id: "USR002",
-      name: "Priya Patel",
-      username: "priya_patel",
-      email: "priya@example.com",
-    },
-  },
-  {
-    _id: "TKT-2026-1046",
-    title: "Login issue on mobile browser",
-    description: "I get logged out whenever I refresh the page.",
-    priority: "HIGH",
-    status: "RESOLVED",
-    createdAt: "2026-12-04T10:00:00",
-    updatedAt: "2026-12-05T12:00:00",
-    createdBy: {
-      _id: "USR003",
-      name: "Amit Verma",
-      username: "amit_verma",
-      email: "amit@example.com",
-    },
-  },
-  {
-    _id: "TKT-2026-1045",
-    title: "Request to change registered email",
-    description: "I need help changing my registered email address.",
-    priority: "LOW",
-    status: "OPEN",
-    createdAt: "2026-12-03T16:45:00",
-    updatedAt: "2026-12-03T16:45:00",
-    createdBy: {
-      _id: "USR004",
-      name: "Neha Singh",
-      username: "neha_singh",
-      email: "neha@example.com",
-    },
-  },
-  {
-    _id: "TKT-2026-1044",
-    title: "Dashboard loading slowly",
-    description: "The dashboard takes too long to load.",
-    priority: "MEDIUM",
-    status: "IN_PROGRESS",
-    createdAt: "2026-12-02T11:20:00",
-    updatedAt: "2026-12-04T15:20:00",
-    createdBy: {
-      _id: "USR005",
-      name: "Karan Mehta",
-      username: "karan_mehta",
-      email: "karan@example.com",
-    },
-  },
-  {
-    _id: "TKT-2026-1043",
-    title: "Notification preferences",
-    description: "I want to change my email notification preferences.",
-    priority: "LOW",
-    status: "RESOLVED",
-    createdAt: "2026-12-01T08:40:00",
-    updatedAt: "2026-12-02T09:30:00",
-    createdBy: {
-      _id: "USR006",
-      name: "Sneha Joshi",
-      username: "sneha_joshi",
-      email: "sneha@example.com",
-    },
-  },
-  {
-    _id: "TKT-2026-1042",
-    title: "Unable to download invoice",
-    description: "The invoice download link is not working.",
-    priority: "HIGH",
-    status: "OPEN",
-    createdAt: "2026-11-29T14:10:00",
-    updatedAt: "2026-11-29T14:10:00",
-    createdBy: {
-      _id: "USR007",
-      name: "Vikram Shah",
-      username: "vikram_shah",
-      email: "vikram@example.com",
-    },
-  },
-  {
-    _id: "TKT-2026-1041",
-    title: "Account verification query",
-    description: "My account verification is still pending.",
-    priority: "MEDIUM",
-    status: "RESOLVED",
-    createdAt: "2026-11-27T12:00:00",
-    updatedAt: "2026-11-28T12:00:00",
-    createdBy: {
-      _id: "USR008",
-      name: "Anjali Gupta",
-      username: "anjali_gupta",
-      email: "anjali@example.com",
-    },
-  },
-  {
-    _id: "TKT-2026-1040",
-    title: "Unable to access account settings",
-    description: "The account settings page displays an error.",
-    priority: "HIGH",
-    status: "IN_PROGRESS",
-    createdAt: "2026-11-26T10:30:00",
-    updatedAt: "2026-11-27T11:00:00",
-    createdBy: {
-      _id: "USR009",
-      name: "Rohan Desai",
-      username: "rohan_desai",
-      email: "rohan@example.com",
-    },
-  },
-  {
-    _id: "TKT-2026-1039",
-    title: "Update contact number",
-    description: "I need to update my registered contact number.",
-    priority: "LOW",
-    status: "RESOLVED",
-    createdAt: "2026-11-25T15:00:00",
-    updatedAt: "2026-11-26T10:00:00",
-    createdBy: {
-      _id: "USR010",
-      name: "Pooja Nair",
-      username: "pooja_nair",
-      email: "pooja@example.com",
-    },
-  },
-  {
-    _id: "TKT-2026-1038",
-    title: "Unable to reset password",
-    description: "The password reset link has expired.",
-    priority: "HIGH",
-    status: "OPEN",
-    createdAt: "2026-11-24T11:00:00",
-    updatedAt: "2026-11-24T11:00:00",
-    createdBy: {
-      _id: "USR012",
-      name: "Meera Kapoor",
-      username: "meera_kapoor",
-      email: "meera@example.com",
-    },
-  },
-  {
-    _id: "TKT-2026-1037",
-    title: "Request for account assistance",
-    description: "I need help with my account settings.",
-    priority: "LOW",
-    status: "RESOLVED",
-    createdAt: "2026-11-22T09:00:00",
-    updatedAt: "2026-11-23T10:00:00",
-    createdBy: {
-      _id: "USR001",
-      name: "Rahul Sharma",
-      username: "rahul_sharma",
-      email: "rahul@example.com",
-    },
-  },
-];
-
-// ---------------- HELPERS ----------------
 
 const statusConfig: Record<TicketStatus, {
   label: string;
@@ -461,7 +115,6 @@ const getInitials = (name: string) =>
     .join("")
     .toUpperCase();
 
-// ---------------- COMPONENT ----------------
 
 export default function AdminDashboard({
   onViewUsers,
@@ -469,12 +122,11 @@ export default function AdminDashboard({
   onViewUser,
   onViewTicket,
 }: AdminDashboardProps) {
-  const [users] = useState<ProfileUser[]>(dummyUsers);
-  const [tickets] = useState<AdminTicket[]>(dummyTickets);
+  const users=useAppSelector((state) => state.admin.users);
+  const tickets=useAppSelector((state) => state.ticket.tickets);
   const [ticketSearch, setTicketSearch] = useState("");
   const [ticketStatus, setTicketStatus] = useState("ALL");
 
-  // User statistics
   const userStats = useMemo(() => {
     const total = users.length;
     const active = users.filter((user) => user.isActive).length;
@@ -492,7 +144,6 @@ export default function AdminDashboard({
     return { total, active, inactive, admins, gender };
   }, [users]);
 
-  // Ticket statistics
   const ticketStats = useMemo(() => {
     const total = tickets.length;
     const open = tickets.filter((t) => t.status === "OPEN").length;
@@ -521,7 +172,6 @@ export default function AdminDashboard({
     };
   }, [tickets]);
 
-  // Latest registrations
   const recentUsers = useMemo(
     () =>
       [...users]
@@ -534,7 +184,6 @@ export default function AdminDashboard({
     [users]
   );
 
-  // Filtered recent tickets
   const recentTickets = useMemo(() => {
     const query = ticketSearch.trim().toLowerCase();
 

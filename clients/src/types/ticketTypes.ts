@@ -21,7 +21,7 @@ export interface Ticket {
   category: string;
   priority: TicketPriority;
   status: TicketStatus;
-  createdBy: TicketUser | string;
+  createdBy: TicketUser;
   createdAt: string;
   updatedAt: string;
 }

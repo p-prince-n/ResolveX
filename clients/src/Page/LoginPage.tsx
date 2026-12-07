@@ -69,7 +69,6 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const { handleGoogleLogin, isGoogleLoading, googleError } = useGoogleLogin();
 
-  // const { error, isLoading } = useAppSelector((state) => state.auth);
 
   const onSubmit: SubmitHandler<LoginFormValues> = async (values) => {
     dispatch(clearAuthError());

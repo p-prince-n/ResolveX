@@ -9,6 +9,7 @@ import { env } from "./config/env.ts";
 
 import authRoutes from "./routes/auth.routes.ts";
 import ticketRoutes from "./routes/ticket.routes.ts"
+import adminRoutes from "./routes/user.routes.ts"
 
 import {
   errorHandler,
@@ -84,9 +85,9 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/admin", adminRoutes);
 app.use("/api/tickets", ticketRoutes);
 
-// Keep error handlers at the end.
 app.use(notFoundHandler);
 app.use(errorHandler);
 

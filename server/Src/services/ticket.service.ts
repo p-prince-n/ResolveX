@@ -9,12 +9,11 @@ import type {
   UpdateTicketStatusValidator,
   TicketQueryValidator,
 } from "../validators/ticket.validator.js";
+import User from "../models/user.model.ts";
 
-// Escape special regex characters in search input
 const escapeRegex = (value: string) =>
   value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-// CREATE TICKET
 export const createTicket = async (
   userId: string,
   data: CreateTicketValidator
@@ -28,7 +27,6 @@ export const createTicket = async (
   return ticket;
 };
 
-// GET LOGGED-IN USER TICKETS
 export const getMyTickets = async (
   userId: string,
   query: TicketQueryValidator
@@ -75,7 +73,6 @@ export const getMyTickets = async (
   };
 };
 
-// GET SINGLE USER TICKET
 export const getMyTicketById = async (
   userId: string,
   ticketId: string
@@ -96,7 +93,6 @@ export const getMyTicketById = async (
   return ticket;
 };
 
-// UPDATE OWN OPEN TICKET
 export const updateMyTicket = async (
   userId: string,
   ticketId: string,
@@ -138,7 +134,6 @@ export const updateMyTicket = async (
   );
 };
 
-// DELETE OWN OPEN TICKET
 export const deleteMyTicket = async (
   userId: string,
   ticketId: string
@@ -172,22 +167,33 @@ export const deleteMyTicket = async (
   );
 };
 
-// ADMIN: GET ALL TICKETS
+
 export const getAllTickets = async (
   query: TicketQueryValidator
 ) => {
   const { status, priority, search, page, limit } = query;
 
-  const filter: Record<string, unknown> = {};
+  const filter: Record<string, any> = {};
 
   if (status) filter.status = status;
   if (priority) filter.priority = priority;
 
-  if (search) {
-    filter.title = {
-      $regex: escapeRegex(search),
+  if (search?.trim()) {
+    const searchRegex = {
+      $regex: escapeRegex(search.trim()),
       $options: "i",
     };
+    const matchingUsers = await User.find({
+      username: searchRegex,
+    })
+      .select("_id")
+      .lean();
+
+    const userIds = matchingUsers.map((user) => user._id);
+    filter.$or = [
+      { title: searchRegex },
+      { createdBy: { $in: userIds } },
+    ];
   }
 
   const skip = (page - 1) * limit;
@@ -216,7 +222,6 @@ export const getAllTickets = async (
   };
 };
 
-// ADMIN: UPDATE TICKET STATUS
 export const updateTicketStatus = async (
   ticketId: string,
   data: UpdateTicketStatusValidator

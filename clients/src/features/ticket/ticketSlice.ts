@@ -53,7 +53,7 @@ const ticketSlice = createSlice({
   extraReducers: (builder) => {
     builder
 
-      // CREATE TICKET
+    
       .addCase(createTicket.pending, (state) => {
         state.isCreating = true;
         state.error = null;
@@ -74,7 +74,7 @@ const ticketSlice = createSlice({
         state.error = action.payload || "Failed to create ticket";
       })
 
-      // GET MY TICKETS
+    
       .addCase(getMyTickets.pending, (state) => {
         state.isLoading = true;
         state.error = null;
@@ -89,7 +89,6 @@ const ticketSlice = createSlice({
         state.error = action.payload || "Failed to fetch tickets";
       })
 
-      // GET SINGLE TICKET
       .addCase(getMyTicketById.pending, (state) => {
         state.isLoading = true;
         state.error = null;
@@ -103,7 +102,6 @@ const ticketSlice = createSlice({
         state.error = action.payload || "Failed to fetch ticket";
       })
 
-      // UPDATE MY TICKET
       .addCase(updateMyTicket.pending, (state) => {
         state.isUpdating = true;
         state.error = null;
@@ -130,7 +128,6 @@ const ticketSlice = createSlice({
         state.error = action.payload || "Failed to update ticket";
       })
 
-      // DELETE MY TICKET
       .addCase(deleteMyTicket.pending, (state) => {
         state.isDeleting = true;
         state.error = null;
@@ -157,7 +154,6 @@ const ticketSlice = createSlice({
         state.error = action.payload || "Failed to delete ticket";
       })
 
-      // ADMIN: GET ALL TICKETS
       .addCase(getAllTickets.pending, (state) => {
         state.isLoading = true;
         state.error = null;
@@ -171,8 +167,6 @@ const ticketSlice = createSlice({
         state.isLoading = false;
         state.error = action.payload || "Failed to fetch tickets";
       })
-
-      // ADMIN: UPDATE TICKET STATUS
       .addCase(updateTicketStatus.pending, (state) => {
         state.isUpdating = true;
         state.error = null;

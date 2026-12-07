@@ -164,7 +164,6 @@ export default function UserDashboard({
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-6 text-slate-900 transition-colors dark:bg-[#0B0712] dark:text-slate-100 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-7">
-        {/* Page heading */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <p className="text-sm font-medium text-violet-600 dark:text-violet-400">
@@ -187,7 +186,6 @@ export default function UserDashboard({
           </button>
         </div>
 
-        {/* Stats */}
         <section className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 xl:grid-cols-4">
           {statCards.map((item) => {
             const Icon = item.icon;
@@ -219,9 +217,7 @@ export default function UserDashboard({
           })}
         </section>
 
-        {/* Overview panels */}
         <section className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-          {/* Ticket status */}
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#30213E] dark:bg-[#130D1C] lg:col-span-2 sm:p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -296,7 +292,6 @@ export default function UserDashboard({
             </div>
           </div>
 
-          {/* Priority breakdown */}
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#30213E] dark:bg-[#130D1C] sm:p-6">
             <div>
               <h2 className="font-semibold">Priority breakdown</h2>
@@ -332,7 +327,6 @@ export default function UserDashboard({
           </div>
         </section>
 
-        {/* Recent tickets */}
         <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-[#30213E] dark:bg-[#130D1C]">
           <div className="flex flex-col gap-4 border-b border-slate-100 p-5 dark:border-[#30213E] sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
@@ -364,7 +358,6 @@ export default function UserDashboard({
             </div>
           </div>
 
-          {/* Desktop table */}
           <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[700px] text-left">
               <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-[#0F0917] dark:text-slate-400">
@@ -436,7 +429,6 @@ export default function UserDashboard({
             </table>
           </div>
 
-          {/* Mobile ticket list */}
           <div className="divide-y divide-slate-100 dark:divide-[#30213E] md:hidden">
             {recentTickets.map((ticket) => (
               <div key={ticket._id} className="space-y-3 p-4">
@@ -489,7 +481,6 @@ export default function UserDashboard({
           </div>
         </section>
 
-        {/* Bottom callout */}
         <section className="flex flex-col gap-4 rounded-2xl border border-violet-200 bg-violet-50 p-5 dark:border-violet-400/20 dark:bg-violet-400/[0.07] sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div className="flex items-start gap-3">
             <div className="rounded-xl bg-white p-2.5 text-violet-600 dark:bg-violet-400/10 dark:text-violet-300">

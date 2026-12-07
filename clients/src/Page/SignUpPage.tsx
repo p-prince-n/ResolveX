@@ -83,10 +83,6 @@ export default function SignUpPage() {
   const theme = useAppSelector((state) => state.theme.theme);
   const dark = theme === "dark";
   const dispatch = useAppDispatch();
-
-  // const { error, isLoading, isAuthenticated } = useAppSelector(
-  //   (state) => state.auth,
-  // );
   const navigate = useNavigate();
   const { handleGoogleLogin, isGoogleLoading, googleError } = useGoogleLogin();
 

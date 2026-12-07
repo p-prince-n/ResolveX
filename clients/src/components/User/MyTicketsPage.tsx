@@ -197,7 +197,6 @@ export default function MyTicketsPage({
     { id: "RESOLVED", label: "Resolved", count: counts.RESOLVED },
   ];
 
-  // OPEN EDIT MODAL
   const handleEditClick = (ticket: Ticket) => {
     if (ticket.status !== "OPEN") return;
 
@@ -217,7 +216,6 @@ export default function MyTicketsPage({
     setMenuTicket(null);
   };
 
-  // CLOSE EDIT MODAL
   const closeEditModal = () => {
     if (isUpdating) return;
 

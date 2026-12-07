@@ -33,8 +33,6 @@ const DashboardHeader = ({
   const theme = useAppSelector((state) => state.theme.theme);
 
   const [currentTime, setCurrentTime] = useState(() => new Date());
-
-  // Update time every second
   useEffect(() => {
     const interval = window.setInterval(() => {
       setCurrentTime(new Date());
@@ -43,7 +41,6 @@ const DashboardHeader = ({
     return () => window.clearInterval(interval);
   }, []);
 
-  // Apply theme to HTML
   useEffect(() => {
     document.documentElement.classList.toggle(
       "dark",
@@ -51,14 +48,12 @@ const DashboardHeader = ({
     );
   }, [theme]);
 
-  // Date: 07 Dec 2026
   const formattedDate = currentTime.toLocaleDateString("en-GB", {
     day: "2-digit",
     month: "short",
     year: "numeric",
   });
 
-  // Time: 14:25:30
   const formattedTime = currentTime.toLocaleTimeString("en-GB", {
     hour: "2-digit",
     minute: "2-digit",

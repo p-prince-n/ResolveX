@@ -8,8 +8,6 @@ const axiosInstance = axios.create({
   },
 });
 
-// Automatically refresh access token when a protected
-// request returns 401.
 let isRefreshing = false;
 
 let failedQueue: Array<{
@@ -68,7 +66,6 @@ axiosInstance.interceptors.response.use(
     isRefreshing = true;
 
     try {
-      // Use bare axios to prevent interceptor recursion.
       await axios.post(
         `${axiosInstance.defaults.baseURL}/auth/refresh`,
         {},

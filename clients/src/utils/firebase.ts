@@ -11,7 +11,6 @@ const firebaseConfig = {
   measurementId: "G-2D6H3XWMG4"
 };
 
-// Initialize Firebase
 const app = initializeApp(firebaseConfig);
 export const auth=getAuth(app)
 export const googleProvider=new GoogleAuthProvider()

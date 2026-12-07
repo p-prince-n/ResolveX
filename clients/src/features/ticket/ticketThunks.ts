@@ -54,7 +54,6 @@ export const getMyTicketById = createAsyncThunk<
   }
 });
 
-// GET MY TICKETS
 export const getMyTickets = createAsyncThunk<
   TicketListResponse,
   TicketQueryParams | undefined,

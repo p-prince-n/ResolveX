@@ -14,7 +14,6 @@ import ProtectedRoute from "./Routes/ProtectedRoute";
 import { useAppDispatch } from "./redux/hooks/useAppDispatch";
 
 const router = createBrowserRouter([
-  // Public routes
   {
     element: <PublicRoute />,
     children: [
@@ -29,7 +28,7 @@ const router = createBrowserRouter([
     ],
   },
 
-  // USER routes
+ 
   {
     path: "/user",
     element: <ProtectedRoute allowedRole="USER" />,
@@ -38,10 +37,7 @@ const router = createBrowserRouter([
         index: true,
         element: <Navigate to="/user/dashboard" replace />,
       },
-      // {
-      //   path: "dashboard",
-      //   element: <UserPage />,
-      // },
+   
       {
         path: ":id",
         element: <UserPage />,
@@ -49,7 +45,6 @@ const router = createBrowserRouter([
     ],
   },
 
-  // ADMIN routes
   {
     path: "/admin",
     element: <ProtectedRoute allowedRole="ADMIN" />,
@@ -58,10 +53,7 @@ const router = createBrowserRouter([
         index: true,
         element: <Navigate to="/admin/dashboard" replace />,
       },
-      // {
-      //   path: "dashboard",
-      //   element: <AdminPage />,
-      // },
+    
       {
         path: ":id",
         element: <AdminPage />,

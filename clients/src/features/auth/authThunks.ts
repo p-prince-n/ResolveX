@@ -11,7 +11,6 @@ import type {
   ThunkConfig,
 } from "./authTypes";
 
-// Extract backend error messages.
 const getErrorMessage = (error: unknown): string => {
   if (typeof error === "object" && error !== null) {
     const err = error as {
@@ -33,7 +32,6 @@ const getErrorMessage = (error: unknown): string => {
   return "Something went wrong";
 };
 
-// LOGIN
 export const loginUser = createAsyncThunk<
   AuthUser,
   LoginInput,
@@ -51,7 +49,6 @@ export const loginUser = createAsyncThunk<
   }
 });
 
-// REGISTER
 export const registerUser = createAsyncThunk<
   AuthUser,
   RegisterInput,
@@ -69,7 +66,6 @@ export const registerUser = createAsyncThunk<
   }
 });
 
-// GOOGLE AUTHENTICATION
 export const googleAuthUser = createAsyncThunk<
   AuthUser,
   GoogleAuthInput,
@@ -87,7 +83,6 @@ export const googleAuthUser = createAsyncThunk<
   }
 });
 
-// GET CURRENT LOGGED-IN USER
 export const getCurrentUser = createAsyncThunk<
   AuthUser,
   void,
@@ -104,7 +99,6 @@ export const getCurrentUser = createAsyncThunk<
   }
 });
 
-// REFRESH TOKEN
 export const refreshToken = createAsyncThunk<
   void,
   void,
@@ -117,7 +111,6 @@ export const refreshToken = createAsyncThunk<
   }
 });
 
-// LOGOUT
 export const logoutUser = createAsyncThunk<
   string,
   void,
