@@ -103,7 +103,7 @@ export default function LoginPage() {
             <UserRound size={23} />
           </div>
 
-          <span className="text-xl font-bold tracking-tight">Your Logo</span>
+          <span className="text-xl font-bold tracking-tight">ResolveX</span>
         </Link>
 
         <button

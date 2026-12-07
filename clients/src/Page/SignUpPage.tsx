@@ -150,7 +150,7 @@ export default function SignUpPage() {
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white">
               <UserRound size={23} />
             </div>
-            <span className="text-xl font-bold tracking-tight">Your Logo</span>
+            <span className="text-xl font-bold tracking-tight">ResolveX</span>
           </Link>
 
           <button

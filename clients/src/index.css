@@ -1,2 +1,70 @@
 @import "tailwindcss";
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+.phone-input-custom {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 8px;
+}
+
+.phone-input-custom .PhoneInputCountry {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background-color: #ffffff;
+}
+
+.phone-input-custom .PhoneInputCountrySelect {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+.phone-input-custom .PhoneInputCountrySelect option {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+.phone-input-custom .PhoneInputInput {
+  min-width: 0;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #0f172a;
+  outline: none;
+}
+
+.phone-input-custom .PhoneInputInput:focus {
+  border-color: #8b5cf6;
+}
+
+/* Dark mode */
+.dark .phone-input-custom .PhoneInputCountry {
+  background-color: #0b0712;
+  border-color: #392a47;
+}
+
+.dark .phone-input-custom .PhoneInputCountrySelect {
+  background-color: #0b0712;
+  color: #ffffff;
+}
+
+.dark .phone-input-custom .PhoneInputCountrySelect option {
+  background-color: #0b0712;
+  color: #ffffff;
+}
+
+.dark .phone-input-custom .PhoneInputInput {
+  background-color: #0b0712;
+  border-color: #392a47;
+  color: #ffffff;
+}
+
+.dark .phone-input-custom .PhoneInputInput::placeholder {
+  color: #94a3b8;
+}
