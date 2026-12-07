@@ -106,7 +106,6 @@ export default function UsersPageList() {
     <div className="min-h-screen bg-slate-50 dark:bg-[#0B0712] md:p-4 text-slate-900 dark:text-white sm:p-6 lg:p-8">
       <div className="mx-auto max-w-7xl space-y-6">
 
-        {/* Header */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
@@ -125,7 +124,6 @@ export default function UsersPageList() {
           </div>
         </div>
 
-        {/* Statistics */}
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <StatCard
             title="Total Users"
@@ -153,7 +151,6 @@ export default function UsersPageList() {
           />
         </div>
 
-        {/* Search and Filters */}
         <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#130D1C] p-4 sm:p-5">
           <div className="mb-4 flex items-center gap-2">
             <Filter size={18} className="text-purple-400" />
@@ -161,7 +158,6 @@ export default function UsersPageList() {
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            {/* Search */}
             <div className="relative lg:col-span-2">
               <Search
                 size={18}
@@ -179,7 +175,6 @@ export default function UsersPageList() {
               />
             </div>
 
-            {/* Role */}
             <select
               value={role}
               onChange={(e) => {
@@ -193,7 +188,6 @@ export default function UsersPageList() {
               <option value="USER">User</option>
             </select>
 
-            {/* Status */}
             <select
               value={status}
               onChange={(e) => {
@@ -207,7 +201,6 @@ export default function UsersPageList() {
               <option value="INACTIVE">Inactive</option>
             </select>
 
-            {/* Gender */}
             <select
               value={gender}
               onChange={(e) => {
@@ -237,7 +230,6 @@ export default function UsersPageList() {
           )}
         </div>
 
-        {/* Users Table */}
         <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#130D1C]">
           <div className="flex flex-col justify-between gap-2 border-b border-slate-200 dark:border-white/10 p-4 sm:flex-row sm:items-center sm:px-5">
             <div>
@@ -266,7 +258,6 @@ export default function UsersPageList() {
             </div>
           </div>
 
-          {/* Desktop Table */}
           <div className="hidden overflow-x-auto md:block">
             <table className="w-full text-left text-sm">
               <thead className="bg-slate-100 dark:bg-white/[0.03] text-xs uppercase tracking-wider text-slate-500 dark:text-gray-500">
@@ -333,7 +324,6 @@ export default function UsersPageList() {
             </table>
           </div>
 
-          {/* Mobile Cards */}
           <div className="space-y-3 p-3 md:hidden">
             {paginatedUsers.map((user) => (
               <div
@@ -370,7 +360,6 @@ export default function UsersPageList() {
             ))}
           </div>
 
-          {/* Empty State */}
           {paginatedUsers.length === 0 && (
             <div className="px-4 py-16 text-center">
               <Users size={35} className="mx-auto text-slate-500 dark:text-gray-600" />
@@ -387,7 +376,6 @@ export default function UsersPageList() {
             </div>
           )}
 
-          {/* Pagination */}
           {filteredUsers.length > 0 && (
             <div className="flex flex-col gap-3 border-t border-slate-200 px-3 py-4 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between sm:px-5">
               <p className="text-xs text-slate-500 dark:text-gray-500 sm:text-sm">
@@ -463,7 +451,6 @@ export default function UsersPageList() {
         </div>
       </div>
 
-      {/* User Details Modal */}
       {selectedUser && (
         <UserDetailsModal
           user={selectedUser}

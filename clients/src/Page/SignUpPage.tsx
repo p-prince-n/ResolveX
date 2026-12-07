@@ -287,7 +287,6 @@ export default function SignUpPage() {
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  {/* Phone */}
                   <Field
                     label="Phone Number"
                     error={errors.mobileNumber?.message}
@@ -310,7 +309,6 @@ export default function SignUpPage() {
                     />
                   </Field>
 
-                  {/* Gender */}
                   <Field label="Gender" error={errors.gender?.message}>
                     <select {...register("gender")} className={inputBase}>
                       <option value="PREFER_NOT_TO_SAY">

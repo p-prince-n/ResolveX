@@ -629,7 +629,7 @@ export default function AdminDashboard({
     <main className="min-h-screen bg-slate-50 px-4 py-6 text-slate-900 transition-colors dark:bg-[#0B0712] dark:text-slate-100 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-8">
 
-        {/* Header */}
+  
         <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <p className="text-sm font-semibold text-violet-600 dark:text-violet-400">
@@ -655,7 +655,7 @@ export default function AdminDashboard({
           </div>
         </header>
 
-        {/* User overview */}
+      
         <section className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
@@ -700,7 +700,7 @@ export default function AdminDashboard({
           </div>
         </section>
 
-        {/* Ticket overview */}
+   
         <section className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
@@ -747,10 +747,10 @@ export default function AdminDashboard({
           </div>
         </section>
 
-        {/* Analytics */}
+     
         <section className="grid grid-cols-1 gap-5 lg:grid-cols-2">
 
-          {/* Ticket status chart */}
+   
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#30213E] dark:bg-[#130D1C] sm:p-6">
             <div className="flex items-start justify-between">
               <div>
@@ -821,7 +821,7 @@ export default function AdminDashboard({
             </div>
           </div>
 
-          {/* User distribution */}
+    
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#30213E] dark:bg-[#130D1C] sm:p-6">
             <div className="flex items-start justify-between">
               <div>
@@ -935,7 +935,7 @@ export default function AdminDashboard({
           </div>
         </section>
 
-        {/* Recent users */}
+     
         <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-[#30213E] dark:bg-[#130D1C]">
           <div className="flex flex-col gap-3 border-b border-slate-100 p-5 dark:border-[#30213E] sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
@@ -1019,7 +1019,6 @@ export default function AdminDashboard({
           </div>
         </section>
 
-        {/* Recent tickets */}
         <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-[#30213E] dark:bg-[#130D1C]">
           <div className="flex flex-col gap-4 border-b border-slate-100 p-5 dark:border-[#30213E] sm:p-6">
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
@@ -1106,7 +1105,7 @@ export default function AdminDashboard({
           </div>
         </section>
 
-        {/* High priority notice */}
+      
         {ticketStats.high > 0 && (
           <section className="flex flex-col gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-5 dark:border-rose-400/20 dark:bg-rose-400/[0.07] sm:flex-row sm:items-center">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-600 dark:bg-rose-400/10 dark:text-rose-300">

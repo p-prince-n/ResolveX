@@ -368,7 +368,7 @@ export default function AdminTicketsPage() {
     <main className="min-h-screen bg-slate-50 px-4 py-6 text-slate-900 dark:bg-[#0B0712] dark:text-slate-100 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-7">
 
-        {/* Heading */}
+     
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <p className="text-sm font-medium text-violet-600 dark:text-violet-400">
@@ -391,7 +391,7 @@ export default function AdminTicketsPage() {
           </button>
         </div>
 
-        {/* Stats */}
+     
         <section className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 xl:grid-cols-4">
           {statCards.map((item) => {
             const Icon = item.icon;
@@ -418,7 +418,6 @@ export default function AdminTicketsPage() {
           })}
         </section>
 
-        {/* High priority alert */}
         {stats.high > 0 && (
           <div className="flex flex-col gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 dark:border-rose-400/20 dark:bg-rose-400/[0.07] sm:flex-row sm:items-center">
             <div className="flex items-center gap-3">
@@ -444,11 +443,7 @@ export default function AdminTicketsPage() {
             </button>
           </div>
         )}
-
-        {/* Ticket management */}
         <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-[#30213E] dark:bg-[#130D1C]">
-
-          {/* Filters */}
           <div className="space-y-4 border-b border-slate-100 p-5 dark:border-[#30213E] sm:p-6">
             <div>
               <h2 className="font-semibold">All support tickets</h2>
@@ -521,8 +516,6 @@ export default function AdminTicketsPage() {
               )}
             </div>
           </div>
-
-          {/* Desktop table */}
           <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[950px] text-left">
               <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-[#0F0917] dark:text-slate-400">
@@ -610,8 +603,6 @@ export default function AdminTicketsPage() {
               </tbody>
             </table>
           </div>
-
-          {/* Mobile cards */}
           <div className="divide-y divide-slate-100 dark:divide-[#30213E] md:hidden">
             {paginatedTickets.map((ticket) => (
               <article key={ticket._id} className="space-y-4 p-4">
@@ -674,7 +665,6 @@ export default function AdminTicketsPage() {
             )}
           </div>
 
-          {/* Pagination */}
           <div className="flex flex-col gap-4 border-t border-slate-100 px-4 py-4 dark:border-[#30213E] sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
               <span>
@@ -726,8 +716,6 @@ export default function AdminTicketsPage() {
           </div>
         </section>
       </div>
-
-      {/* Ticket details modal */}
       {selectedTicket && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-sm sm:p-5"

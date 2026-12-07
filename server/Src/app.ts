@@ -84,7 +84,7 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
-app.use("/api/v1/tickets", ticketRoutes);
+app.use("/api/tickets", ticketRoutes);
 
 // Keep error handlers at the end.
 app.use(notFoundHandler);

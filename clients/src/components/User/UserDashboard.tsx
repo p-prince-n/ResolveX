@@ -15,6 +15,7 @@ import {
   CircleDot,
   ChartNoAxesColumn,
 } from "lucide-react";
+import { useAppSelector } from "../../redux/hooks/useAppSelector";
 
 type TicketStatus = "OPEN" | "IN_PROGRESS" | "RESOLVED";
 type TicketPriority = "LOW" | "MEDIUM" | "HIGH";
@@ -34,72 +35,7 @@ interface UserDashboardProps {
   onViewTicket?: (ticket: TicketItem) => void;
 }
 
-const dummyTickets: TicketItem[] = [
-  {
-    _id: "TKT-2026-1048",
-    title: "Unable to update my profile information",
-    description: "The profile update button does not save my changes.",
-    status: "OPEN",
-    priority: "HIGH",
-    createdAt: "2026-12-06T09:30:00",
-  },
-  {
-    _id: "TKT-2026-1047",
-    title: "Payment receipt not received",
-    description: "I completed the payment but haven't received a receipt.",
-    status: "IN_PROGRESS",
-    priority: "MEDIUM",
-    createdAt: "2026-12-05T13:15:00",
-  },
-  {
-    _id: "TKT-2026-1046",
-    title: "Login issue on mobile browser",
-    description: "I am getting logged out when refreshing the page.",
-    status: "RESOLVED",
-    priority: "HIGH",
-    createdAt: "2026-12-04T10:00:00",
-  },
-  {
-    _id: "TKT-2026-1045",
-    title: "Request to change registered email",
-    description: "I need help changing my registered email address.",
-    status: "OPEN",
-    priority: "LOW",
-    createdAt: "2026-12-03T16:45:00",
-  },
-  {
-    _id: "TKT-2026-1044",
-    title: "Dashboard loading slowly",
-    description: "The dashboard takes too long to load.",
-    status: "IN_PROGRESS",
-    priority: "MEDIUM",
-    createdAt: "2026-12-02T11:20:00",
-  },
-  {
-    _id: "TKT-2026-1043",
-    title: "Notification preferences",
-    description: "I want to update my email notification preferences.",
-    status: "RESOLVED",
-    priority: "LOW",
-    createdAt: "2026-12-01T08:40:00",
-  },
-  {
-    _id: "TKT-2026-1042",
-    title: "Unable to download invoice",
-    description: "The invoice download link is not working.",
-    status: "RESOLVED",
-    priority: "HIGH",
-    createdAt: "2026-11-29T14:10:00",
-  },
-  {
-    _id: "TKT-2026-1041",
-    title: "Account verification query",
-    description: "I need help with the account verification process.",
-    status: "RESOLVED",
-    priority: "MEDIUM",
-    createdAt: "2026-11-27T12:00:00",
-  },
-];
+
 
 const statusConfig = {
   OPEN: {
@@ -140,7 +76,7 @@ export default function UserDashboard({
   onViewAllTickets,
   onViewTicket,
 }: UserDashboardProps) {
-  const [tickets] = useState<TicketItem[]>(dummyTickets);
+  const tickets=useAppSelector((state)=> state.ticket.tickets);
   const [search, setSearch] = useState("");
 
   const stats = useMemo(() => {

@@ -13,10 +13,10 @@ import {
   ShieldCheck,
   X,
 } from "lucide-react";
-
-// -----------------------------
-// ZOD VALIDATION
-// -----------------------------
+import { useAppDispatch } from "../../redux/hooks/useAppDispatch";
+import { useAppSelector } from "../../redux/hooks/useAppSelector";
+import { clearTicketError } from "../../features/ticket/ticketSlice";
+import { createTicket } from "../../features/ticket/ticketThunks";
 
 const ticketSchema = z.object({
   title: z
@@ -36,10 +36,6 @@ const ticketSchema = z.object({
 
 type TicketFormValues = z.infer<typeof ticketSchema>;
 
-interface CreateTicketFormProps {
-  onCreated?: (ticket: unknown) => void;
-  onCancel?: () => void;
-}
 
 const priorities = [
   {
@@ -71,21 +67,21 @@ const priorities = [
   },
 ] as const;
 
-// -----------------------------
-// MAIN COMPONENT
-// -----------------------------
 
-export default function CreateTicketForm({
-  onCreated,
-}: CreateTicketFormProps) {
+export default function CreateTicketForm() {
   const [apiError, setApiError] = useState("");
   const [success, setSuccess] = useState("");
+  const dispatch = useAppDispatch();
+
+  const isCreating = useAppSelector(
+    (state) => state.ticket.isCreating
+  );
 
   const {
     register,
     handleSubmit,
-    watch,
     reset,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<TicketFormValues>({
     resolver: zodResolver(ticketSchema),
@@ -97,54 +93,41 @@ export default function CreateTicketForm({
     mode: "onBlur",
   });
 
-  const selectedPriority = watch("priority");
-  const description = watch("description") || "";
+  const description=watch("description");
+  const selectedPriority=watch("priority");
+  
 
   const onSubmit = async (data: TicketFormValues) => {
-    try {
-      setApiError("");
-      setSuccess("");
+  setApiError("");
+  setSuccess("");
 
-      const response = await fetch(
-        "/api/v1/tickets",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include",
-          body: JSON.stringify(data),
-        }
-      );
-      const result = await response.json();
+  dispatch(clearTicketError());
 
-      if (!response.ok || !result.success) {
-        throw new Error(
-          result.message || "Unable to create ticket"
-        );
-      }
+  try {
+    await dispatch(createTicket(data)).unwrap();
 
-      setSuccess("Your support ticket has been created successfully!");
+    setSuccess("Your support ticket has been created successfully!");
 
-      reset();
-
-      onCreated?.(result.data);
-    } catch (error) {
-      setApiError(
-        error instanceof Error
+    reset({
+      title: "",
+      description: "",
+      priority: "MEDIUM",
+    });
+  } catch (error: unknown) {
+    setApiError(
+      typeof error === "string"
+        ? error
+        : error instanceof Error
           ? error.message
           : "Something went wrong. Please try again."
-      );
-    }
-  };
+    );
+  }
+};
 
   return (
     <div className="min-h-screen bg-slate-50 px-3 py-6 transition-colors duration-300 sm:px-6 sm:py-10 dark:bg-[#0B0712]">
 
       <div className="mx-auto max-w-5xl">
-
-        {/* PAGE HEADER */}
-
         <div className="mb-8">
 
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
@@ -156,8 +139,6 @@ export default function CreateTicketForm({
             will help you resolve it as soon as possible.
           </p>
         </div>
-
-        {/* SUCCESS MESSAGE */}
 
         {success && (
           <div
@@ -183,8 +164,6 @@ export default function CreateTicketForm({
           </div>
         )}
 
-        {/* API ERROR */}
-
         {apiError && (
           <div
             role="alert"
@@ -205,17 +184,11 @@ export default function CreateTicketForm({
         )}
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_290px]">
-
-          {/* FORM CARD */}
-
           <form
             onSubmit={handleSubmit(onSubmit)}
             noValidate
             className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-7 dark:border-[#30213E] dark:bg-[#130D1C]"
           >
-
-            {/* FORM HEADING */}
-
             <div className="mb-7 flex items-center gap-3 border-b border-slate-100 pb-5 dark:border-[#30213E]">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 text-violet-600 dark:bg-violet-500/15 dark:text-violet-400">
                 <FileText size={20} />
@@ -231,9 +204,6 @@ export default function CreateTicketForm({
                 </p>
               </div>
             </div>
-
-            {/* TITLE */}
-
             <div className="mb-6">
               <label
                 htmlFor="title"
@@ -244,6 +214,7 @@ export default function CreateTicketForm({
               </label>
 
               <input
+                disabled={isSubmitting || isCreating}
                 id="title"
                 type="text"
                 maxLength={100}
@@ -265,8 +236,6 @@ export default function CreateTicketForm({
               )}
             </div>
 
-            {/* DESCRIPTION */}
-
             <div className="mb-7">
               <div className="mb-2 flex items-center justify-between gap-2">
                 <label
@@ -284,6 +253,7 @@ export default function CreateTicketForm({
 
               <textarea
                 id="description"
+                  disabled={isSubmitting || isCreating}
                 rows={7}
                 maxLength={2000}
                 placeholder="Please explain your issue in detail. Include what happened, what you expected, and any error messages..."
@@ -303,8 +273,6 @@ export default function CreateTicketForm({
                 </p>
               )}
             </div>
-
-            {/* PRIORITY */}
 
             <div className="mb-8">
               <label className="mb-3 block text-sm font-semibold text-slate-700 dark:text-slate-200">
@@ -327,6 +295,7 @@ export default function CreateTicketForm({
                       }`}
                     >
                       <input
+                        disabled={isSubmitting || isCreating}
                         type="radio"
                         value={priority.value}
                         {...register("priority")}
@@ -358,11 +327,7 @@ export default function CreateTicketForm({
                 })}
               </div>
             </div>
-
-            {/* SUBMIT BUTTONS */}
-
             <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end dark:border-[#30213E]">
-
               <button
                 type="button"
                 onClick={() => {
@@ -378,10 +343,10 @@ export default function CreateTicketForm({
 
               <button
                 type="submit"
-                disabled={isSubmitting}
+                disabled={isSubmitting || isCreating}
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-violet-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-600/20 transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {isSubmitting ? (
+                {isSubmitting || isCreating ? (
                   <>
                     <Loader2 size={17} className="animate-spin" />
                     Creating Ticket...
@@ -395,14 +360,7 @@ export default function CreateTicketForm({
               </button>
             </div>
           </form>
-
-          {/* RIGHT SIDEBAR */}
-
-         
         </div>
-
-        {/* FOOTER */}
-
         <div className="mt-8 flex items-center justify-center gap-2 text-center text-xs text-slate-400 dark:text-slate-500">
           <ShieldCheck size={15} />
           Your support request is securely handled.

@@ -53,7 +53,6 @@ const SidebarContent = ({
   return (
     <div className="flex h-full flex-col bg-white text-slate-800 dark:bg-[#0B0712] dark:text-slate-200">
 
-      {/* Sidebar Header */}
       <div
         className={`flex h-[76px] shrink-0 items-center ${
           collapsed ? "justify-center" : "justify-between px-5"
@@ -90,7 +89,6 @@ const SidebarContent = ({
 
       <div className="mx-4 h-px shrink-0 bg-slate-100 dark:bg-white/10" />
 
-      {/* Navigation */}
       <nav className="mt-6 flex-1 space-y-2 overflow-x-hidden overflow-y-auto px-3">
         {!collapsed && (
           <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
@@ -142,7 +140,6 @@ const SidebarContent = ({
         })}
       </nav>
 
-      {/* Sidebar Profile */}
       <div className="mx-3 mb-3 shrink-0 rounded-xl border-t border-slate-100 bg-slate-50/70 py-4 shadow-sm dark:border-white/10 dark:bg-white/[0.03]">
         <div
           className={`flex items-center ${
@@ -198,7 +195,6 @@ const Sidebar = ({
 
   return (
     <>
-      {/* Desktop Sidebar */}
       <motion.aside
         className="relative hidden h-screen shrink-0 flex-col border-r border-slate-200 bg-white shadow-sm md:flex dark:border-white/10 dark:bg-[#0B0712]"
         animate={{ width: collapsed ? 76 : 260 }}
@@ -217,11 +213,9 @@ const Sidebar = ({
         />
       </motion.aside>
 
-      {/* Mobile Sidebar */}
       <AnimatePresence>
         {mobileOpen && (
           <>
-            {/* Overlay */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -230,7 +224,6 @@ const Sidebar = ({
               className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm md:hidden"
             />
 
-            {/* Drawer */}
             <motion.aside
               initial={{ x: "-100%" }}
               animate={{ x: 0 }}

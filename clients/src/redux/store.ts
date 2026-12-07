@@ -2,11 +2,13 @@
 import { configureStore } from "@reduxjs/toolkit";
 import themeReducer from "./slices/themeSlice";
 import authReducer from "../features/auth/authSlice"
+import ticketReducer from "../features/ticket/ticketSlice"
 
 export const store = configureStore({
   reducer: {
     theme: themeReducer,
-    auth:authReducer
+    auth:authReducer,
+    ticket: ticketReducer
   },
   middleware: (getDefaultMiddleware)=>getDefaultMiddleware({serializableCheck: true})
   

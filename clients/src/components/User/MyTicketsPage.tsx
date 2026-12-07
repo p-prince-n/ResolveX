@@ -1,5 +1,4 @@
-
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowDown,
   ArrowRight,
@@ -11,17 +10,26 @@ import {
   FileText,
   Filter,
   LifeBuoy,
+  Loader2,
   MoreHorizontal,
   Pencil,
   Plus,
+  Save,
   Search,
   Trash2,
   X,
 } from "lucide-react";
-
-// ------------------------------------
-// TYPES
-// ------------------------------------
+import {
+  deleteMyTicket,
+  getMyTickets,
+  updateMyTicket,
+} from "../../features/ticket/ticketThunks";
+import {
+  clearTicketError,
+  clearTicketMessage,
+} from "../../features/ticket/ticketSlice";
+import { useAppSelector } from "../../redux/hooks/useAppSelector";
+import { useAppDispatch } from "../../redux/hooks/useAppDispatch";
 
 type TicketStatus = "OPEN" | "IN_PROGRESS" | "RESOLVED";
 type TicketPriority = "LOW" | "MEDIUM" | "HIGH";
@@ -35,117 +43,6 @@ interface Ticket {
   createdAt: string;
   updatedAt: string;
 }
-
-// ------------------------------------
-// DUMMY DATA
-// ------------------------------------
-
-const initialTickets: Ticket[] = [
-  {
-    _id: "TKT-2026-001",
-    title: "Unable to login to my account",
-    description:
-      "I am getting an invalid credentials error even though I am entering the correct password.",
-    priority: "HIGH",
-    status: "IN_PROGRESS",
-    createdAt: "2026-12-05T09:30:00",
-    updatedAt: "2026-12-06T11:20:00",
-  },
-  {
-    _id: "TKT-2026-002",
-    title: "Payment deducted but order not confirmed",
-    description:
-      "The amount was deducted from my bank account but the order is still showing pending.",
-    priority: "HIGH",
-    status: "OPEN",
-    createdAt: "2026-12-04T14:15:00",
-    updatedAt: "2026-12-04T14:15:00",
-  },
-  {
-    _id: "TKT-2026-003",
-    title: "Profile picture is not updating",
-    description:
-      "I uploaded a new profile picture but the old image continues to appear.",
-    priority: "LOW",
-    status: "RESOLVED",
-    createdAt: "2026-12-03T10:00:00",
-    updatedAt: "2026-12-05T16:30:00",
-  },
-  {
-    _id: "TKT-2026-004",
-    title: "Unable to download invoice",
-    description:
-      "The invoice download button does not work on my dashboard.",
-    priority: "MEDIUM",
-    status: "OPEN",
-    createdAt: "2026-12-02T12:45:00",
-    updatedAt: "2026-12-02T12:45:00",
-  },
-  {
-    _id: "TKT-2026-005",
-    title: "Email verification link expired",
-    description:
-      "My verification link has expired and I cannot verify my email address.",
-    priority: "MEDIUM",
-    status: "IN_PROGRESS",
-    createdAt: "2026-12-01T08:20:00",
-    updatedAt: "2026-12-05T10:10:00",
-  },
-  {
-    _id: "TKT-2026-006",
-    title: "Request to update registered mobile number",
-    description:
-      "I want to change my registered mobile number in my account settings.",
-    priority: "LOW",
-    status: "RESOLVED",
-    createdAt: "2026-11-29T15:00:00",
-    updatedAt: "2026-12-01T13:00:00",
-  },
-  {
-    _id: "TKT-2026-007",
-    title: "Dashboard loading very slowly",
-    description:
-      "My dashboard takes a long time to load after signing in.",
-    priority: "HIGH",
-    status: "OPEN",
-    createdAt: "2026-11-27T11:30:00",
-    updatedAt: "2026-11-27T11:30:00",
-  },
-  {
-    _id: "TKT-2026-008",
-    title: "Notification preferences not saving",
-    description:
-      "Changes to notification settings are not being saved.",
-    priority: "LOW",
-    status: "RESOLVED",
-    createdAt: "2026-11-25T09:00:00",
-    updatedAt: "2026-11-28T17:00:00",
-  },
-  {
-    _id: "TKT-2026-009",
-    title: "Two-factor authentication issue",
-    description:
-      "I am not receiving the verification code on my registered phone.",
-    priority: "HIGH",
-    status: "IN_PROGRESS",
-    createdAt: "2026-11-22T12:00:00",
-    updatedAt: "2026-11-25T10:30:00",
-  },
-  {
-    _id: "TKT-2026-010",
-    title: "Incorrect information on profile",
-    description:
-      "Some of my account details are displayed incorrectly.",
-    priority: "MEDIUM",
-    status: "RESOLVED",
-    createdAt: "2026-11-20T10:00:00",
-    updatedAt: "2026-11-22T14:00:00",
-  },
-];
-
-// ------------------------------------
-// HELPERS
-// ------------------------------------
 
 const formatDate = (date: string) =>
   new Date(date).toLocaleDateString("en-IN", {
@@ -193,10 +90,6 @@ const priorityConfig = {
   },
 };
 
-// ------------------------------------
-// MAIN COMPONENT
-// ------------------------------------
-
 interface MyTicketsPageProps {
   onCreateTicket?: () => void;
   onViewTicket?: (ticket: Ticket) => void;
@@ -208,7 +101,26 @@ export default function MyTicketsPage({
   onViewTicket,
   onEditTicket,
 }: MyTicketsPageProps) {
-  const [tickets, setTickets] = useState(initialTickets);
+  const dispatch = useAppDispatch();
+
+  const { tickets, isUpdating, isDeleting } = useAppSelector(
+    (state) => state.ticket,
+  );
+
+  const [editingTicket, setEditingTicket] = useState<Ticket | null>(null);
+
+  const [editForm, setEditForm] = useState({
+    title: "",
+    description: "",
+    priority: "MEDIUM" as Ticket["priority"],
+  });
+
+  const [editError, setEditError] = useState<string | null>(null);
+  const [isEditOpen, setIsEditOpen] = useState(false);
+
+  useEffect(() => {
+    dispatch(getMyTickets({ page: 1, limit: 100 }));
+  }, [dispatch]);
 
   const [activeStatus, setActiveStatus] = useState("ALL");
   const [priorityFilter, setPriorityFilter] = useState("ALL");
@@ -220,20 +132,15 @@ export default function MyTicketsPage({
 
   const pageSize = 6;
 
-  // ------------------------------------
-  // COUNTS
-  // ------------------------------------
-
-  const counts = useMemo(() => ({
-    ALL: tickets.length,
-    OPEN: tickets.filter((t) => t.status === "OPEN").length,
-    IN_PROGRESS: tickets.filter((t) => t.status === "IN_PROGRESS").length,
-    RESOLVED: tickets.filter((t) => t.status === "RESOLVED").length,
-  }), [tickets]);
-
-  // ------------------------------------
-  // FILTERING
-  // ------------------------------------
+  const counts = useMemo(
+    () => ({
+      ALL: tickets.length,
+      OPEN: tickets.filter((t) => t.status === "OPEN").length,
+      IN_PROGRESS: tickets.filter((t) => t.status === "IN_PROGRESS").length,
+      RESOLVED: tickets.filter((t) => t.status === "RESOLVED").length,
+    }),
+    [tickets],
+  );
 
   const filteredTickets = useMemo(() => {
     return tickets.filter((ticket) => {
@@ -257,7 +164,7 @@ export default function MyTicketsPage({
 
   const paginatedTickets = filteredTickets.slice(
     (currentPage - 1) * pageSize,
-    currentPage * pageSize
+    currentPage * pageSize,
   );
 
   const changeStatus = (status: string) => {
@@ -270,24 +177,18 @@ export default function MyTicketsPage({
     setPage(1);
   };
 
-  // ------------------------------------
-  // DELETE
-  // ------------------------------------
+  const handleDelete = async () => {
+    if (!deleteTicket || isDeleting) return;
 
-  const handleDelete = () => {
-    if (!deleteTicket) return;
+    try {
+      await dispatch(deleteMyTicket(deleteTicket._id)).unwrap();
 
-    setTickets((prev) =>
-      prev.filter((ticket) => ticket._id !== deleteTicket._id)
-    );
-
-    setDeleteTicket(null);
-    setMenuTicket(null);
+      setDeleteTicket(null);
+      setMenuTicket(null);
+    } catch (error) {
+      console.error("Delete ticket failed:", error);
+    }
   };
-
-  // ------------------------------------
-  // STATUS TABS
-  // ------------------------------------
 
   const tabs = [
     { id: "ALL", label: "All tickets", count: counts.ALL },
@@ -296,13 +197,101 @@ export default function MyTicketsPage({
     { id: "RESOLVED", label: "Resolved", count: counts.RESOLVED },
   ];
 
+  // OPEN EDIT MODAL
+  const handleEditClick = (ticket: Ticket) => {
+    if (ticket.status !== "OPEN") return;
+
+    setEditingTicket(ticket);
+
+    setEditForm({
+      title: ticket.title,
+      description: ticket.description,
+      priority: ticket.priority,
+    });
+
+    setEditError(null);
+    dispatch(clearTicketError());
+    dispatch(clearTicketMessage());
+
+    setIsEditOpen(true);
+    setMenuTicket(null);
+  };
+
+  // CLOSE EDIT MODAL
+  const closeEditModal = () => {
+    if (isUpdating) return;
+
+    setIsEditOpen(false);
+    setEditingTicket(null);
+    setEditError(null);
+  };
+
+  const handleEditChange = (
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >,
+  ) => {
+    const { name, value } = e.target;
+
+    setEditForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+
+  const handleUpdateTicket = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    if (!editingTicket) return;
+
+    const title = editForm.title.trim();
+    const description = editForm.description.trim();
+
+    if (!title || !description) {
+      setEditError("Title and description are required.");
+      return;
+    }
+
+    if (title.length < 3) {
+      setEditError("Title must contain at least 3 characters.");
+      return;
+    }
+
+    if (description.length < 10) {
+      setEditError("Description must contain at least 10 characters.");
+      return;
+    }
+
+    try {
+      const data= {
+        title,
+        description,
+        priority: editForm.priority,
+      };
+
+      await dispatch(
+        updateMyTicket({
+          ticketId: editingTicket._id,
+          data,
+        }),
+      ).unwrap();
+
+      setIsEditOpen(false);
+      setEditingTicket(null);
+      setEditError(null);
+    } catch (err) {
+      setEditError(
+        typeof err === "string"
+          ? err
+          : "Failed to update ticket. Please try again.",
+      );
+    }
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 px-3 py-6 transition-colors sm:px-6 sm:py-8 lg:px-8 dark:bg-[#0B0712]">
-
       <div className="mx-auto max-w-7xl">
-
-        {/* PAGE HEADER */}
-
         <div className="mb-7 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
           <div>
             <div className="mb-2 flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -311,7 +300,6 @@ export default function MyTicketsPage({
               <span>/</span>
               My tickets
             </div>
-
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
               My Tickets
             </h1>
@@ -331,10 +319,7 @@ export default function MyTicketsPage({
           </button>
         </div>
 
-        {/* SUMMARY CARDS */}
-
         <div className="mb-7 grid grid-cols-2 gap-3 lg:grid-cols-4">
-
           {[
             {
               label: "Total tickets",
@@ -386,7 +371,9 @@ export default function MyTicketsPage({
                   <span className="text-xs font-medium text-slate-500 sm:text-sm dark:text-slate-400">
                     {item.label}
                   </span>
-                  <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${item.bg}`}>
+                  <span
+                    className={`flex h-9 w-9 items-center justify-center rounded-xl ${item.bg}`}
+                  >
                     <Icon size={18} className={item.color} />
                   </span>
                 </div>
@@ -398,15 +385,8 @@ export default function MyTicketsPage({
             );
           })}
         </div>
-
-        {/* TICKETS CONTAINER */}
-
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-[#30213E] dark:bg-[#130D1C]">
-
-          {/* FILTER HEADER */}
-
           <div className="border-b border-slate-200 p-4 sm:p-5 dark:border-[#30213E]">
-
             <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
               <div>
                 <h2 className="font-semibold text-slate-900 dark:text-white">
@@ -418,8 +398,6 @@ export default function MyTicketsPage({
               </div>
 
               <div className="flex flex-col gap-2 sm:flex-row">
-                {/* SEARCH */}
-
                 <div className="relative flex-1 sm:w-64">
                   <Search
                     size={17}
@@ -437,8 +415,6 @@ export default function MyTicketsPage({
                   />
                 </div>
 
-                {/* PRIORITY */}
-
                 <select
                   value={priorityFilter}
                   onChange={(e) => changePriority(e.target.value)}
@@ -451,8 +427,6 @@ export default function MyTicketsPage({
                 </select>
               </div>
             </div>
-
-            {/* STATUS TABS */}
 
             <div className="flex gap-5 overflow-x-auto scrollbar-hide">
               {tabs.map((tab) => (
@@ -468,11 +442,13 @@ export default function MyTicketsPage({
                 >
                   {tab.label}
 
-                  <span className={`rounded-md px-1.5 py-0.5 text-xs ${
-                    activeStatus === tab.id
-                      ? "bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-400"
-                      : "bg-slate-100 text-slate-500 dark:bg-[#24182F] dark:text-slate-400"
-                  }`}>
+                  <span
+                    className={`rounded-md px-1.5 py-0.5 text-xs ${
+                      activeStatus === tab.id
+                        ? "bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-400"
+                        : "bg-slate-100 text-slate-500 dark:bg-[#24182F] dark:text-slate-400"
+                    }`}
+                  >
                     {tab.count}
                   </span>
                 </button>
@@ -480,10 +456,8 @@ export default function MyTicketsPage({
             </div>
           </div>
 
-          {/* DESKTOP TABLE */}
-
           <div className="hidden overflow-x-auto md:block">
-            <table className="w-full min-w-[750px] text-left">
+            <table className="w-full min-w-187.5 text-left">
               <thead className="bg-slate-50 dark:bg-[#100A17]">
                 <tr className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   <th className="px-5 py-4">Ticket details</th>
@@ -505,7 +479,7 @@ export default function MyTicketsPage({
                       key={ticket._id}
                       className="transition hover:bg-slate-50/80 dark:hover:bg-[#1A1124]"
                     >
-                      <td className="max-w-[350px] px-5 py-4">
+                      <td className="max-w-87.5 px-5 py-4">
                         <button
                           type="button"
                           onClick={() => {
@@ -524,15 +498,21 @@ export default function MyTicketsPage({
                       </td>
 
                       <td className="px-4 py-4">
-                        <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${priority.className}`}>
+                        <span
+                          className={`inline-flex items-center gap-1.5 text-xs font-semibold ${priority.className}`}
+                        >
                           <PriorityIcon size={15} />
                           {priority.label}
                         </span>
                       </td>
 
                       <td className="px-4 py-4">
-                        <span className={`inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-xs font-semibold ${status.className}`}>
-                          <span className={`h-1.5 w-1.5 rounded-full ${status.dot}`} />
+                        <span
+                          className={`inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-xs font-semibold ${status.className}`}
+                        >
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${status.dot}`}
+                          />
                           {status.label}
                         </span>
                       </td>
@@ -547,7 +527,7 @@ export default function MyTicketsPage({
                             type="button"
                             onClick={() =>
                               setMenuTicket(
-                                menuTicket === ticket._id ? null : ticket._id
+                                menuTicket === ticket._id ? null : ticket._id,
                               )
                             }
                             aria-label="Ticket actions"
@@ -574,10 +554,7 @@ export default function MyTicketsPage({
                                 <>
                                   <button
                                     type="button"
-                                    onClick={() => {
-                                      onEditTicket?.(ticket);
-                                      setMenuTicket(null);
-                                    }}
+                                    onClick={() => handleEditClick(ticket)}
                                     className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-[#30213E]"
                                   >
                                     <Pencil size={15} /> Edit ticket
@@ -605,8 +582,6 @@ export default function MyTicketsPage({
               </tbody>
             </table>
           </div>
-
-          {/* MOBILE TICKET CARDS */}
 
           <div className="divide-y divide-slate-100 md:hidden dark:divide-[#30213E]">
             {paginatedTickets.map((ticket) => {
@@ -638,7 +613,7 @@ export default function MyTicketsPage({
                       type="button"
                       onClick={() =>
                         setMenuTicket(
-                          menuTicket === ticket._id ? null : ticket._id
+                          menuTicket === ticket._id ? null : ticket._id,
                         )
                       }
                       className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-[#30213E]"
@@ -649,12 +624,18 @@ export default function MyTicketsPage({
                   </div>
 
                   <div className="mt-4 flex flex-wrap items-center gap-2">
-                    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${status.className}`}>
-                      <span className={`h-1.5 w-1.5 rounded-full ${status.dot}`} />
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${status.className}`}
+                    >
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${status.dot}`}
+                      />
                       {status.label}
                     </span>
 
-                    <span className={`inline-flex items-center gap-1 text-xs font-semibold ${priority.className}`}>
+                    <span
+                      className={`inline-flex items-center gap-1 text-xs font-semibold ${priority.className}`}
+                    >
                       <PriorityIcon size={14} />
                       {priority.label}
                     </span>
@@ -724,8 +705,6 @@ export default function MyTicketsPage({
             })}
           </div>
 
-          {/* EMPTY STATE */}
-
           {paginatedTickets.length === 0 && (
             <div className="px-5 py-16 text-center">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-[#24182F] dark:text-slate-500">
@@ -755,8 +734,6 @@ export default function MyTicketsPage({
               </button>
             </div>
           )}
-
-          {/* PAGINATION */}
 
           {filteredTickets.length > 0 && (
             <div className="flex flex-col gap-3 border-t border-slate-200 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5 dark:border-[#30213E]">
@@ -802,8 +779,6 @@ export default function MyTicketsPage({
           )}
         </div>
 
-        {/* VIEW DETAILS MODAL */}
-
         {selectedTicket && (
           <div
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 backdrop-blur-sm sm:p-5"
@@ -840,11 +815,15 @@ export default function MyTicketsPage({
               </div>
 
               <div className="mt-5 flex flex-wrap gap-2">
-                <span className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${statusConfig[selectedTicket.status].className}`}>
+                <span
+                  className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${statusConfig[selectedTicket.status].className}`}
+                >
                   {statusConfig[selectedTicket.status].label}
                 </span>
 
-                <span className={`flex items-center gap-1 text-xs font-semibold ${priorityConfig[selectedTicket.priority].className}`}>
+                <span
+                  className={`flex items-center gap-1 text-xs font-semibold ${priorityConfig[selectedTicket.priority].className}`}
+                >
                   {priorityConfig[selectedTicket.priority].label} priority
                 </span>
               </div>
@@ -886,10 +865,8 @@ export default function MyTicketsPage({
           </div>
         )}
 
-        {/* DELETE CONFIRMATION */}
-
         {deleteTicket && (
-          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+          <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
             <div
               role="alertdialog"
               aria-modal="true"
@@ -908,14 +885,16 @@ export default function MyTicketsPage({
               </h3>
 
               <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">
-                Are you sure you want to delete "{deleteTicket.title}"?
-                This action cannot be undone.
+                Are you sure you want to delete "{deleteTicket.title}"? This
+                action cannot be undone.
               </p>
 
               <div className="mt-6 flex gap-3">
                 <button
                   type="button"
-                  onClick={() => setDeleteTicket(null)}
+                  onClick={() => {
+                    setDeleteTicket(null);
+                  }}
                   className="flex-1 rounded-xl border border-slate-200 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50 dark:border-[#352542] dark:text-slate-300 dark:hover:bg-[#24182F]"
                 >
                   Cancel
@@ -923,12 +902,188 @@ export default function MyTicketsPage({
 
                 <button
                   type="button"
+                  disabled={isDeleting}
                   onClick={handleDelete}
-                  className="flex-1 rounded-xl bg-rose-600 py-2.5 text-sm font-semibold text-white hover:bg-rose-700"
+                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-rose-600 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  Delete
+                  {isDeleting ? (
+                    <>
+                      <Loader2 size={16} className="animate-spin" />
+                      Deleting...
+                    </>
+                  ) : (
+                    <>
+                      <Trash2 size={16} />
+                      Delete
+                    </>
+                  )}
                 </button>
               </div>
+            </div>
+          </div>
+        )}
+
+        {isEditOpen && editingTicket && (
+          <div
+            className="fixed inset-0 z-70 flex items-center justify-center bg-black/60 p-3 backdrop-blur-sm sm:p-5"
+            onClick={closeEditModal}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="edit-ticket-title"
+              className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-6 dark:border-[#40304F] dark:bg-[#130D1C]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="mb-6 flex items-start justify-between gap-3">
+                <div>
+                  <div className="mb-2 flex items-center gap-2 text-xs font-medium text-violet-600 dark:text-violet-400">
+                    <Pencil size={15} />
+                    Edit support request
+                  </div>
+
+                  <h2
+                    id="edit-ticket-title"
+                    className="text-xl font-bold text-slate-900 dark:text-white"
+                  >
+                    Update ticket
+                  </h2>
+
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    #{editingTicket._id}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={closeEditModal}
+                  disabled={isUpdating}
+                  className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 disabled:opacity-50 dark:hover:bg-[#30213E]"
+                  aria-label="Close edit modal"
+                >
+                  <X size={19} />
+                </button>
+              </div>
+              <form onSubmit={handleUpdateTicket} className="space-y-5">
+                <div>
+                  <label
+                    htmlFor="edit-title"
+                    className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200"
+                  >
+                    Ticket title
+                  </label>
+
+                  <input
+                    id="edit-title"
+                    name="title"
+                    type="text"
+                    value={editForm.title}
+                    onChange={handleEditChange}
+                    placeholder="Enter ticket title"
+                    maxLength={100}
+                    required
+                    disabled={isUpdating}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10 disabled:opacity-60 dark:border-[#352542] dark:bg-[#0B0712] dark:text-white"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="edit-description"
+                    className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200"
+                  >
+                    Description
+                  </label>
+
+                  <textarea
+                    id="edit-description"
+                    name="description"
+                    value={editForm.description}
+                    onChange={handleEditChange}
+                    placeholder="Describe your issue..."
+                    rows={5}
+                    maxLength={2000}
+                    required
+                    disabled={isUpdating}
+                    className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10 disabled:opacity-60 dark:border-[#352542] dark:bg-[#0B0712] dark:text-white"
+                  />
+
+                  <p className="mt-1 text-right text-xs text-slate-400">
+                    {editForm.description.length}/2000
+                  </p>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="edit-priority"
+                    className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200"
+                  >
+                    Priority
+                  </label>
+
+                  <select
+                    id="edit-priority"
+                    name="priority"
+                    value={editForm.priority}
+                    onChange={handleEditChange}
+                    disabled={isUpdating}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-violet-500 disabled:opacity-60 dark:border-[#352542] dark:bg-[#0B0712] dark:text-white"
+                  >
+                    <option value="LOW">Low priority</option>
+                    <option value="MEDIUM">Medium priority</option>
+                    <option value="HIGH">High priority</option>
+                  </select>
+                </div>
+
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 dark:border-amber-500/20 dark:bg-amber-500/5">
+                  <div className="flex items-center gap-2 text-xs font-medium text-amber-700 dark:text-amber-400">
+                    <Clock3 size={15} />
+                    Ticket status: Open
+                  </div>
+
+                  <p className="mt-1 text-xs text-amber-700/80 dark:text-amber-400/70">
+                    Only open tickets can be edited.
+                  </p>
+                </div>
+
+                {editError && (
+                  <div
+                    role="alert"
+                    className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-600 dark:border-rose-500/20 dark:bg-rose-500/10 dark:text-rose-400"
+                  >
+                    {editError}
+                  </div>
+                )}
+
+                <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end dark:border-[#30213E]">
+                  <button
+                    type="button"
+                    onClick={closeEditModal}
+                    disabled={isUpdating}
+                    className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50 dark:border-[#352542] dark:text-slate-300 dark:hover:bg-[#24182F]"
+                  >
+                    Cancel
+                  </button>
+
+                  <button
+                    type="submit"
+                    disabled={isUpdating}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {isUpdating ? (
+                      <>
+                        <Loader2 size={17} className="animate-spin" />
+                        Updating...
+                      </>
+                    ) : (
+                      <>
+                        <Save size={17} />
+                        Save changes
+                      </>
+                    )}
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
         )}

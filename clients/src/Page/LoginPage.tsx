@@ -138,7 +138,6 @@ export default function LoginPage() {
               noValidate
               className="space-y-5"
             >
-              {/* Identifier */}
               <div className="space-y-2">
                 <label
                   htmlFor="identifier"
