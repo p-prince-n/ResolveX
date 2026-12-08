@@ -75,6 +75,111 @@ progress.
 -   API rate limiting with structured `429 Too Many Requests` responses.
 -   MongoDB persistence through Mongoose.
 
+
+
+## Database Seeding
+
+ResolveX provides a database seeder to populate MongoDB with sample data for testing and demonstration purposes.
+
+The seeder automatically creates:
+
+| Collection | Records | Description |
+|---|---:|---|
+| Users | 11 | 1 Admin and 10 normal users |
+| Tickets | 20 | Sample support tickets assigned to users |
+
+### Seed Data Includes
+
+- One administrator account and ten normal user accounts.
+- Twenty realistic support tickets.
+- Different ticket priorities: `LOW`, `MEDIUM`, and `HIGH`.
+- Different ticket statuses: `OPEN`, `IN_PROGRESS`, and `RESOLVED`.
+- Tickets distributed among all ten users.
+- Password hashing using bcrypt.
+- MongoDB ObjectId references between users and tickets.
+- Duplicate prevention using MongoDB upsert operations.
+
+### 1. Configure Environment Variables
+
+Make sure your backend `.env` file contains your MongoDB connection string:
+
+```env
+MONGO_URI="your_mongodb_connection_string"
+```
+
+### 2. Install Dependencies
+
+Navigate to the backend directory and install the required dependencies:
+
+```bash
+cd backend
+npm install
+npm install bcrypt dotenv mongoose
+npm install -D tsx
+```
+
+### 3. Configure the Seed Script
+
+Add the following command to the `scripts` section of your backend `package.json`:
+
+```json
+{
+  "scripts": {
+    "seed": "tsx src/seed/seed.ts"
+  }
+}
+```
+
+Make sure the seed file exists at:
+
+```text
+backend/
+└── src/
+    └── seed/
+        └── seed.ts
+```
+
+### 4. Run the Seeder
+
+Execute the following command from the backend directory:
+
+```bash
+npm run seed
+```
+
+The script connects to MongoDB, creates the administrator and user accounts, inserts sample tickets, and disconnects from the database.
+
+### 5. Verify Seeded Data
+
+After successful execution, open MongoDB Atlas or MongoDB Compass and check the following collections:
+
+- `users` — 1 administrator and 10 normal users.
+- `tickets` — 20 sample support tickets.
+
+Each ticket is associated with its respective user through the `createdBy` field.
+
+### Demo Credentials
+
+The following credentials are available for newly created demo accounts:
+
+| Account | Email | Password |
+|---|---|---|
+| Admin | `admin@resolvex.com` | `ResolveX@123` |
+| User | `rahul@example.com` | `ResolveX@123` |
+
+The same password is used for all seeded user accounts.
+
+### Important Notes
+
+- The seeder uses bcrypt to hash passwords before saving them.
+- Existing demo accounts and tickets are not overwritten.
+- Running the seeder multiple times does not create duplicate demo records.
+- If you change existing seed data, `$setOnInsert` will not automatically update previously inserted records.
+- Run the seeder only against development or demo databases.
+- Never use the demo credentials in production.
+
+
+
 ## Application Workflow
 
 ``` mermaid
