@@ -68,3 +68,53 @@ export const loginSchema = z.object({
     .min(1, "Password is required")
     .max(72),
 });
+
+
+
+export const updateProfileSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(2)
+      .max(60)
+      .optional(),
+
+    username: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .min(3)
+      .max(30)
+      .regex(/^[a-z0-9_]+$/, "Invalid username format")
+      .optional(),
+
+    mobileNumber: z
+      .string()
+      .trim()
+      .min(7)
+      .max(20)
+      .optional(),
+
+    gender: z
+      .enum(["MALE", "FEMALE", "OTHER", "PREFER_NOT_TO_SAY"])
+      .optional(),
+
+    avatarUrl: z
+      .string()
+      .trim()
+      .url()
+      .max(2048)
+      .optional(),
+
+    bio: z
+      .string()
+      .trim()
+      .max(200)
+      .optional(),
+  })
+  .strict()
+  .refine(
+    (data) => Object.keys(data).length > 0,
+    { message: "At least one field is required" }
+  );

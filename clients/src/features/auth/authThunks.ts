@@ -9,6 +9,7 @@ import type {
   AuthApiResponse,
   ApiMessageResponse,
   ThunkConfig,
+  UpdateUserInput,
 } from "./authTypes";
 
 const getErrorMessage = (error: unknown): string => {
@@ -98,6 +99,25 @@ export const getCurrentUser = createAsyncThunk<
     return rejectWithValue(getErrorMessage(error));
   }
 });
+
+
+export const updateUser = createAsyncThunk<
+  AuthUser,
+  UpdateUserInput,
+  ThunkConfig
+>("auth/updateUser", async (userData, { rejectWithValue }) => {
+  try {
+    const { data } = await axiosInstance.patch<AuthApiResponse>(
+      "/auth/me",
+      userData
+    );
+
+    return data.data.user!;
+  } catch (error) {
+    return rejectWithValue(getErrorMessage(error));
+  }
+});
+
 
 export const refreshToken = createAsyncThunk<
   void,

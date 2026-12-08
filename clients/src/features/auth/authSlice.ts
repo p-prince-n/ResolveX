@@ -9,6 +9,7 @@ import {
   getCurrentUser,
   refreshToken,
   logoutUser,
+  updateUser,
 } from "./authThunks";
 
 const initialState: AuthState = {
@@ -101,6 +102,21 @@ const authSlice = createSlice({
         state.isAuthenticated = false;
         state.user = null;
       })
+       .addCase(updateUser.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+        state.message = null;
+      })
+      .addCase(updateUser.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.user = action.payload;
+        state.message = "Profile updated successfully";
+      })
+      .addCase(updateUser.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload || "Profile update failed";
+      })
+
       .addCase(refreshToken.pending, (state) => {
         state.error = null;
       })

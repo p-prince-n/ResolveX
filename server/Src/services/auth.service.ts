@@ -15,6 +15,7 @@ import {
 import type {
   RegisterInput,
   LoginInput,
+  UpdateProfileInput,
   PublicUser,
   AuthenticatedUser,
   AuthServiceResult,
@@ -199,6 +200,66 @@ export const getCurrentUser = async (
   const user = await User.findById(authenticatedUser.id);
 
   if (!user || !user.isActive)  throw new AppError("User account not found or inactive", 404);
+
+  return getPublicUser(user);
+};
+
+
+
+
+
+
+
+export const updateCurrentUser = async (
+  authenticatedUser: AuthenticatedUser,
+  data: UpdateProfileInput
+): Promise<PublicUser> => {
+  const user = await User.findById(authenticatedUser.id);
+
+  if (!user || !user.isActive) {
+    throw new AppError("User account not found or inactive", 404);
+  }
+  if (data.username && data.username !== user.username) {
+    const existingUsername = await User.findOne({
+      username: data.username,
+      _id: { $ne: user._id },
+    });
+
+    if (existingUsername) {
+      throw new AppError("Username is already taken", 409);
+    }
+  }
+
+  if (
+    data.mobileNumber &&
+    data.mobileNumber !== user.mobileNumber
+  ) {
+    const existingMobile = await User.findOne({
+      mobileNumber: data.mobileNumber,
+      _id: { $ne: user._id },
+    });
+
+    if (existingMobile) {
+      throw new AppError("Mobile number is already registered", 409);
+    }
+  }
+
+  const allowedFields: (keyof UpdateProfileInput)[] = [
+    "name",
+    "username",
+    "mobileNumber",
+    "gender",
+    "avatarUrl",
+    "bio",
+  ];
+
+  allowedFields.forEach((field) => {
+    if (data[field] !== undefined) {
+      user.set(field, data[field]);
+    }
+  });
+
+  await user.save();
 
   return getPublicUser(user);
 };

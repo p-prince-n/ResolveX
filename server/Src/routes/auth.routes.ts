@@ -9,6 +9,7 @@ import { validate } from "../middlewares/validate.middleware.ts";
 import {
   registerSchema,
   loginSchema,
+  updateProfileSchema,
 } from "../validators/auth.validator.ts";
 import { googleAuthSchema } from "../validators/firebase-auth.validator.ts";
 
@@ -47,5 +48,13 @@ router.post(
   validate(googleAuthSchema),
   authController.googleAuth
 );
+
+router.patch(
+  "/me",
+  protect,
+  validate(updateProfileSchema),
+  authController.updateMe
+);
+
 
 export default router;

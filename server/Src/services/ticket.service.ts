@@ -1,7 +1,6 @@
-
 import mongoose from "mongoose";
 import Ticket from "../models/ticket.model.ts";
-import {AppError} from "../utils/app-error.ts";
+import { AppError } from "../utils/app-error.ts";
 
 import type {
   CreateTicketValidator,
@@ -16,7 +15,7 @@ const escapeRegex = (value: string) =>
 
 export const createTicket = async (
   userId: string,
-  data: CreateTicketValidator
+  data: CreateTicketValidator,
 ) => {
   const ticket = await Ticket.create({
     ...data,
@@ -29,7 +28,7 @@ export const createTicket = async (
 
 export const getMyTickets = async (
   userId: string,
-  query: TicketQueryValidator
+  query: TicketQueryValidator,
 ) => {
   const { status, priority, search, page, limit } = query;
 
@@ -73,10 +72,7 @@ export const getMyTickets = async (
   };
 };
 
-export const getMyTicketById = async (
-  userId: string,
-  ticketId: string
-) => {
+export const getMyTicketById = async (userId: string, ticketId: string) => {
   if (!mongoose.isValidObjectId(ticketId)) {
     throw new AppError("Invalid ticket ID", 400);
   }
@@ -96,7 +92,7 @@ export const getMyTicketById = async (
 export const updateMyTicket = async (
   userId: string,
   ticketId: string,
-  data: UpdateTicketValidator
+  data: UpdateTicketValidator,
 ) => {
   if (!mongoose.isValidObjectId(ticketId)) {
     throw new AppError("Invalid ticket ID", 400);
@@ -114,7 +110,7 @@ export const updateMyTicket = async (
     {
       new: true,
       runValidators: true,
-    }
+    },
   );
 
   if (ticket) return ticket;
@@ -128,16 +124,10 @@ export const updateMyTicket = async (
     throw new AppError("Ticket not found", 404);
   }
 
-  throw new AppError(
-    "You can only edit tickets with OPEN status",
-    403
-  );
+  throw new AppError("You can only edit tickets with OPEN status", 403);
 };
 
-export const deleteMyTicket = async (
-  userId: string,
-  ticketId: string
-) => {
+export const deleteMyTicket = async (userId: string, ticketId: string) => {
   if (!mongoose.isValidObjectId(ticketId)) {
     throw new AppError("Invalid ticket ID", 400);
   }
@@ -161,16 +151,10 @@ export const deleteMyTicket = async (
     throw new AppError("Ticket not found", 404);
   }
 
-  throw new AppError(
-    "You can only delete tickets with OPEN status",
-    403
-  );
+  throw new AppError("You can only delete tickets with OPEN status", 403);
 };
 
-
-export const getAllTickets = async (
-  query: TicketQueryValidator
-) => {
+export const getAllTickets = async (query: TicketQueryValidator) => {
   const { status, priority, search, page, limit } = query;
 
   const filter: Record<string, any> = {};
@@ -184,16 +168,13 @@ export const getAllTickets = async (
       $options: "i",
     };
     const matchingUsers = await User.find({
-      username: searchRegex,
+      $or: [{ name: searchRegex }, { username: searchRegex }, { email: searchRegex }],
     })
       .select("_id")
       .lean();
 
     const userIds = matchingUsers.map((user) => user._id);
-    filter.$or = [
-      { title: searchRegex },
-      { createdBy: { $in: userIds } },
-    ];
+    filter.$or = [{ title: searchRegex }, { createdBy: { $in: userIds } }];
   }
 
   const skip = (page - 1) * limit;
@@ -224,7 +205,7 @@ export const getAllTickets = async (
 
 export const updateTicketStatus = async (
   ticketId: string,
-  data: UpdateTicketStatusValidator
+  data: UpdateTicketStatusValidator,
 ) => {
   if (!mongoose.isValidObjectId(ticketId)) {
     throw new AppError("Invalid ticket ID", 400);
@@ -240,7 +221,7 @@ export const updateTicketStatus = async (
     {
       new: true,
       runValidators: true,
-    }
+    },
   );
 
   if (!ticket) {

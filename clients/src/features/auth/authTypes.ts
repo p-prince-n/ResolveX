@@ -1,8 +1,4 @@
-export type Gender =
-  | "MALE"
-  | "FEMALE"
-  | "OTHER"
-  | "PREFER_NOT_TO_SAY";
+import type { Gender } from "../../types";
 
 export type UserRole = "USER" | "ADMIN";
 
@@ -64,4 +60,14 @@ export interface AuthState {
 
 export interface ThunkConfig {
   rejectValue: string;
+}
+
+
+export interface UpdateUserInput {
+  name?: string;
+  username?: string;
+  mobileNumber?: string;
+  gender?: Gender;
+  avatarUrl?: string;
+  bio?: string;
 }

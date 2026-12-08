@@ -112,3 +112,24 @@ export const googleAuth: RequestHandler = async (req, res) => {
     },
   });
 };
+
+
+
+export const updateMe: RequestHandler = async (req, res) => {
+  if (!req.user) {
+    throw new AppError("Authentication required", 401);
+  }
+
+  const user = await authService.updateCurrentUser(
+    req.user,
+    req.body
+  );
+
+  res.status(200).json({
+    success: true,
+    message: "Profile updated successfully",
+    data: {
+      user,
+    },
+  });
+};

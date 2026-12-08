@@ -1,5 +1,4 @@
-
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import {
   Users,
   UserCheck,
@@ -18,13 +17,11 @@ import {
   BarChart3,
 } from "lucide-react";
 import { useAppSelector } from "../../redux/hooks/useAppSelector";
+import { useAppDispatch } from "../../redux/hooks/useAppDispatch";
+import { getAllUsers } from "../../features/admin/adminThunk";
+import { getAllTickets } from "../../features/ticket/ticketThunks";
 
-
-export type Gender =
-  | "MALE"
-  | "FEMALE"
-  | "OTHER"
-  | "PREFER_NOT_TO_SAY";
+export type Gender = "MALE" | "FEMALE" | "OTHER" | "PREFER_NOT_TO_SAY";
 
 export interface ProfileUser {
   _id: string;
@@ -67,13 +64,14 @@ interface AdminDashboardProps {
   onViewTicket?: (ticket: AdminTicket) => void;
 }
 
-
-
-const statusConfig: Record<TicketStatus, {
-  label: string;
-  color: string;
-  dot: string;
-}> = {
+const statusConfig: Record<
+  TicketStatus,
+  {
+    label: string;
+    color: string;
+    dot: string;
+  }
+> = {
   OPEN: {
     label: "Open",
     color:
@@ -82,8 +80,7 @@ const statusConfig: Record<TicketStatus, {
   },
   IN_PROGRESS: {
     label: "In progress",
-    color:
-      "bg-blue-50 text-blue-700 dark:bg-blue-400/10 dark:text-blue-300",
+    color: "bg-blue-50 text-blue-700 dark:bg-blue-400/10 dark:text-blue-300",
     dot: "bg-blue-500",
   },
   RESOLVED: {
@@ -115,17 +112,37 @@ const getInitials = (name: string) =>
     .join("")
     .toUpperCase();
 
-
 export default function AdminDashboard({
   onViewUsers,
   onViewTickets,
   onViewUser,
   onViewTicket,
 }: AdminDashboardProps) {
-  const users=useAppSelector((state) => state.admin.users);
-  const tickets=useAppSelector((state) => state.ticket.tickets);
+  const users = useAppSelector((state) => state.admin.users);
+  const tickets = useAppSelector((state) => state.ticket.tickets);
   const [ticketSearch, setTicketSearch] = useState("");
   const [ticketStatus, setTicketStatus] = useState("ALL");
+  const dispatch = useAppDispatch();
+
+  useEffect(() => {
+    dispatch(
+      getAllUsers({
+        page: 1,
+        limit: 100,
+        search: "",
+        role: "ALL",
+        status: "ALL",
+        gender: "ALL",
+      }),
+    );
+
+    dispatch(
+      getAllTickets({
+        page: 1,
+        limit: 100,
+      }),
+    );
+  }, [dispatch]);
 
   const userStats = useMemo(() => {
     const total = users.length;
@@ -137,7 +154,7 @@ export default function AdminDashboard({
       male: users.filter((u) => u.gender === "MALE").length,
       female: users.filter((u) => u.gender === "FEMALE").length,
       other: users.filter(
-        (u) => u.gender === "OTHER" || u.gender === "PREFER_NOT_TO_SAY"
+        (u) => u.gender === "OTHER" || u.gender === "PREFER_NOT_TO_SAY",
       ).length,
     };
 
@@ -147,12 +164,8 @@ export default function AdminDashboard({
   const ticketStats = useMemo(() => {
     const total = tickets.length;
     const open = tickets.filter((t) => t.status === "OPEN").length;
-    const inProgress = tickets.filter(
-      (t) => t.status === "IN_PROGRESS"
-    ).length;
-    const resolved = tickets.filter(
-      (t) => t.status === "RESOLVED"
-    ).length;
+    const inProgress = tickets.filter((t) => t.status === "IN_PROGRESS").length;
+    const resolved = tickets.filter((t) => t.status === "RESOLVED").length;
 
     const high = tickets.filter((t) => t.priority === "HIGH").length;
     const medium = tickets.filter((t) => t.priority === "MEDIUM").length;
@@ -166,9 +179,7 @@ export default function AdminDashboard({
       high,
       medium,
       low,
-      resolutionRate: total
-        ? Math.round((resolved / total) * 100)
-        : 0,
+      resolutionRate: total ? Math.round((resolved / total) * 100) : 0,
     };
   }, [tickets]);
 
@@ -177,11 +188,10 @@ export default function AdminDashboard({
       [...users]
         .sort(
           (a, b) =>
-            new Date(b.createdAt).getTime() -
-            new Date(a.createdAt).getTime()
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
         )
         .slice(0, 5),
-    [users]
+    [users],
   );
 
   const recentTickets = useMemo(() => {
@@ -202,8 +212,7 @@ export default function AdminDashboard({
       })
       .sort(
         (a, b) =>
-          new Date(b.createdAt).getTime() -
-          new Date(a.createdAt).getTime()
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
       )
       .slice(0, 5);
   }, [tickets, ticketSearch, ticketStatus]);
@@ -229,16 +238,14 @@ export default function AdminDashboard({
       label: "Inactive users",
       value: userStats.inactive,
       icon: UserX,
-      style:
-        "bg-rose-100 text-rose-700 dark:bg-rose-400/10 dark:text-rose-300",
+      style: "bg-rose-100 text-rose-700 dark:bg-rose-400/10 dark:text-rose-300",
       helper: "Deactivated accounts",
     },
     {
       label: "Administrators",
       value: userStats.admins,
       icon: ShieldCheck,
-      style:
-        "bg-blue-100 text-blue-700 dark:bg-blue-400/10 dark:text-blue-300",
+      style: "bg-blue-100 text-blue-700 dark:bg-blue-400/10 dark:text-blue-300",
       helper: "Admin accounts",
     },
   ];
@@ -262,8 +269,7 @@ export default function AdminDashboard({
       label: "In progress",
       value: ticketStats.inProgress,
       icon: Clock3,
-      style:
-        "bg-blue-100 text-blue-700 dark:bg-blue-400/10 dark:text-blue-300",
+      style: "bg-blue-100 text-blue-700 dark:bg-blue-400/10 dark:text-blue-300",
     },
     {
       label: "Resolved",
@@ -277,8 +283,6 @@ export default function AdminDashboard({
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-6 text-slate-900 transition-colors dark:bg-[#0B0712] dark:text-slate-100 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-8">
-
-  
         <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <p className="text-sm font-semibold text-violet-600 dark:text-violet-400">
@@ -304,7 +308,6 @@ export default function AdminDashboard({
           </div>
         </header>
 
-      
         <section className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
@@ -331,7 +334,9 @@ export default function AdminDashboard({
                   className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#30213E] dark:bg-[#130D1C]"
                 >
                   <div className="flex items-center justify-between">
-                    <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${item.style}`}>
+                    <div
+                      className={`flex h-11 w-11 items-center justify-center rounded-xl ${item.style}`}
+                    >
                       <Icon size={21} />
                     </div>
                     <span className="text-xs text-slate-400">Users</span>
@@ -349,7 +354,6 @@ export default function AdminDashboard({
           </div>
         </section>
 
-   
         <section className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
@@ -376,7 +380,9 @@ export default function AdminDashboard({
                   className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#30213E] dark:bg-[#130D1C]"
                 >
                   <div className="flex items-center justify-between">
-                    <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${item.style}`}>
+                    <div
+                      className={`flex h-11 w-11 items-center justify-center rounded-xl ${item.style}`}
+                    >
                       <Icon size={21} />
                     </div>
                     <span className="text-xs text-slate-400">Tickets</span>
@@ -396,10 +402,7 @@ export default function AdminDashboard({
           </div>
         </section>
 
-     
         <section className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-
-   
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#30213E] dark:bg-[#130D1C] sm:p-6">
             <div className="flex items-start justify-between">
               <div>
@@ -470,7 +473,6 @@ export default function AdminDashboard({
             </div>
           </div>
 
-    
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#30213E] dark:bg-[#130D1C] sm:p-6">
             <div className="flex items-start justify-between">
               <div>
@@ -500,16 +502,14 @@ export default function AdminDashboard({
                         : 0
                     }% ${
                       userStats.total
-                        ? ((userStats.gender.male +
-                            userStats.gender.female) /
+                        ? ((userStats.gender.male + userStats.gender.female) /
                             userStats.total) *
                           100
                         : 0
                     }%,
                     #94a3b8 ${
                       userStats.total
-                        ? ((userStats.gender.male +
-                            userStats.gender.female) /
+                        ? ((userStats.gender.male + userStats.gender.female) /
                             userStats.total) *
                           100
                         : 0
@@ -544,7 +544,9 @@ export default function AdminDashboard({
                   <div key={item.label}>
                     <div className="flex items-center justify-between gap-2 text-xs">
                       <span className="flex min-w-0 items-center gap-2 text-slate-500 dark:text-slate-400">
-                        <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${item.color}`} />
+                        <span
+                          className={`h-2.5 w-2.5 shrink-0 rounded-full ${item.color}`}
+                        />
                         <span className="truncate">{item.label}</span>
                       </span>
                       <span className="font-semibold">{item.value}</span>
@@ -561,9 +563,7 @@ export default function AdminDashboard({
                 </span>
                 <span className="font-bold text-emerald-600 dark:text-emerald-400">
                   {userStats.total
-                    ? Math.round(
-                        (userStats.active / userStats.total) * 100
-                      )
+                    ? Math.round((userStats.active / userStats.total) * 100)
                     : 0}
                   %
                 </span>
@@ -584,7 +584,6 @@ export default function AdminDashboard({
           </div>
         </section>
 
-     
         <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-[#30213E] dark:bg-[#130D1C]">
           <div className="flex flex-col gap-3 border-b border-slate-100 p-5 dark:border-[#30213E] sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
@@ -648,9 +647,11 @@ export default function AdminDashboard({
                         : "text-rose-600 dark:text-rose-400"
                     }`}
                   >
-                    <span className={`h-1.5 w-1.5 rounded-full ${
-                      user.isActive ? "bg-emerald-500" : "bg-rose-500"
-                    }`} />
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        user.isActive ? "bg-emerald-500" : "bg-rose-500"
+                      }`}
+                    />
                     {user.isActive ? "Active" : "Inactive"}
                   </span>
                 </div>
@@ -659,10 +660,7 @@ export default function AdminDashboard({
                   {formatDate(user.createdAt)}
                 </span>
 
-                <ArrowUpRight
-                  size={16}
-                  className="shrink-0 text-slate-400"
-                />
+                <ArrowUpRight size={16} className="shrink-0 text-slate-400" />
               </button>
             ))}
           </div>
@@ -731,17 +729,20 @@ export default function AdminDashboard({
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <span className={`text-xs font-bold ${priorityColor[ticket.priority]}`}>
+                  <span
+                    className={`text-xs font-bold ${priorityColor[ticket.priority]}`}
+                  >
                     {ticket.priority}
                   </span>
-                  <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-semibold ${statusConfig[ticket.status].color}`}>
-                    <span className={`h-1.5 w-1.5 rounded-full ${statusConfig[ticket.status].dot}`} />
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-semibold ${statusConfig[ticket.status].color}`}
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${statusConfig[ticket.status].dot}`}
+                    />
                     {statusConfig[ticket.status].label}
                   </span>
-                  <ArrowUpRight
-                    size={16}
-                    className="shrink-0 text-slate-400"
-                  />
+                  <ArrowUpRight size={16} className="shrink-0 text-slate-400" />
                 </div>
               </button>
             ))}
@@ -754,7 +755,6 @@ export default function AdminDashboard({
           </div>
         </section>
 
-      
         {ticketStats.high > 0 && (
           <section className="flex flex-col gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-5 dark:border-rose-400/20 dark:bg-rose-400/[0.07] sm:flex-row sm:items-center">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-600 dark:bg-rose-400/10 dark:text-rose-300">

@@ -57,3 +57,12 @@ export interface JwtPayload {
   type: "access" | "refresh";
   jti: string;
 }
+
+export interface UpdateProfileInput {
+  name?: string;
+  username?: string;
+  mobileNumber?: string;
+  gender?: "MALE" | "FEMALE" | "OTHER" | "PREFER_NOT_TO_SAY";
+  avatarUrl?: string;
+  bio?: string;
+}

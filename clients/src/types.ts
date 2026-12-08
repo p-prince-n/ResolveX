@@ -27,7 +27,12 @@ export const adminMenu: MenuItem[] = [
     name: "Tickets",
     path: "/admin/tickets",
     icon: Ticket,
-  }
+  },
+    {
+    name: "Profile",
+    path: "/admin/profile",
+    icon: UserRound,
+  },
 ];
 
 export const userMenu: MenuItem[] = [
