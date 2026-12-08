@@ -333,6 +333,32 @@ Replace the Firebase values with the configuration from your Firebase
 project's web app. Set `VITE_API_URL` to the backend API base URL for
 your environment.
 
+### Firebase Client Configuration (`client/src/utils/firebase.ts`)
+
+The frontend initializes Firebase using Vite environment variables. The Firebase web configuration belongs in the client application and is used for Google sign-in. Create `client/src/utils/firebase.ts` (or keep the equivalent file at your existing frontend path) with the following implementation:
+
+```ts
+import { initializeApp } from "firebase/app";
+import { getAuth, GoogleAuthProvider } from "firebase/auth";
+
+const firebaseConfig = {
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
+};
+
+const app = initializeApp(firebaseConfig);
+
+export const auth = getAuth(app);
+export const googleProvider = new GoogleAuthProvider();
+```
+
+The values are read from the `VITE_FIREBASE_*` variables in the frontend `.env` file. The Firebase web API key and other web-app configuration values are intended to be available to the browser; protect the Firebase project with appropriate Authentication settings, authorized domains, and security rules. **Never place Firebase Admin service-account credentials or private keys in frontend code or `VITE_` variables.** The backend uses `FIREBASE_SERVICE_ACCOUNT_BASE64` for trusted server-side token verification.
+
 ### Backend Environment Variables
 
 Create `backend/.env`:
@@ -391,6 +417,57 @@ FIREBASE_SERVICE_ACCOUNT_BASE64="your_base64_encoded_firebase_service_account_js
 account and securely provide its JSON configuration to the backend in
 the format expected by the application. Never put the service-account
 private key in frontend variables or commit it to Git.
+
+### Convert the Firebase Service Account JSON to Base64
+
+The backend expects the Firebase Admin service-account JSON as a Base64
+string in `FIREBASE_SERVICE_ACCOUNT_BASE64`. In Firebase Console, open
+**Project settings → Service accounts → Generate new private key** and
+save the downloaded JSON file locally, for example as
+`serviceAccountKey.json`.
+
+Keep this file private. Do not commit it to Git, upload it to a public
+website, or share the generated Base64 value. **Base64 is encoding, not
+encryption.**
+
+#### Windows PowerShell
+
+Run this command from the directory containing `serviceAccountKey.json`:
+
+```powershell
+$base64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes(".\\serviceAccountKey.json"))
+$base64 | Set-Clipboard
+```
+
+The Base64 value is copied to your clipboard. Paste it into `backend/.env`:
+
+```env
+FIREBASE_SERVICE_ACCOUNT_BASE64="paste_the_base64_value_here"
+```
+
+#### macOS
+
+```bash
+base64 < serviceAccountKey.json | tr -d '\\n' | pbcopy
+```
+
+This copies the encoded value to your clipboard.
+
+#### Linux
+
+```bash
+base64 -w 0 serviceAccountKey.json | xclip -selection clipboard
+```
+
+If `xclip` is unavailable, print the value in the terminal with:
+
+```bash
+base64 -w 0 serviceAccountKey.json
+```
+
+After updating the environment variable, restart the backend so it loads
+the new value. Keep the original JSON file in a secure location and
+remove unnecessary local copies.
 
 **Deployment note:** For production, configure the frontend origin, API
 URL, cookie settings, MongoDB connection, Firebase credentials, and
